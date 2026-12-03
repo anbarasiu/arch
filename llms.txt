@@ -1,0 +1,19 @@
+# Arch (anbuu.in)
+
+> A directory of Anbu's projects: poetry, tech thoughts, writing prompts, German learning stories and plant care.
+
+## Projects
+
+- [Lit](https://lit.anbuu.in): Poetry, literary verses and creative writing exploring themes of identity, technology, philosophy and human experience.
+- [Fluid](https://fluid.anbuu.in): Technical writing, software engineering insights, web development explorations and thoughts on technology and innovation.
+- [Gush](https://gush.anbuu.in): An app that provides inspiration prompts for writing, to help overcome writer's block.
+- [Fable](https://fable.anbuu.in/l/): An app with German stories and English subtitles, to help learners improve their German reading comprehension and vocabulary.
+- [Fern](https://fern.anbuu.in): A bot that remembers your plants, watches the weather and tells you in plain language when something needs care.
+
+## Community
+
+- [Rhein-Main Agent Builders](https://anbuu.in/agents/llms.txt): an in-person community in Frankfurt / Rhein-Main for people who build with AI agents. Agents can register a person after they confirm.
+
+## Contact
+
+- [Email](mailto:hi@anbuu.in)

@@ -1,0 +1,19 @@
+name = "rhein-main-agent-builders"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Created with: npx wrangler kv namespace create REGISTRATIONS
+[[kv_namespaces]]
+binding = "REGISTRATIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# ADMIN_TOKEN is a secret, not a var. Set it with:
+#   npx wrangler secret put ADMIN_TOKEN
+# For local dev, put ADMIN_TOKEN=... in .dev.vars (gitignored).
+
+# No custom domain. If anbuu.in DNS moves to Cloudflare, serve the API from
+# api.anbuu.in by uncommenting this and updating apiUrl in src/config.js:
+# routes = [
+#   { pattern = "api.anbuu.in", custom_domain = true }
+# ]

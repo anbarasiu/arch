@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhein-Main Agent Builders</title>
+  <meta name="description" content="An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.">
+  <link rel="canonical" href="https://anbuu.in/agents/">
+  <link rel="alternate" type="text/markdown" href="https://anbuu.in/agents/llms.txt" title="llms.txt">
+  <link rel="service-desc" type="application/json" href="https://anbuu.in/agents/openapi.json">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="icon" href="../assets/favicon.ico">
+  <style>
+    main { max-width: 68rem; margin: 4rem auto; padding: 0 2rem; }
+    main code { white-space: normal; overflow-wrap: anywhere; }
+    pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://anbuu.in/agents/#community",
+      "name": "Rhein-Main Agent Builders",
+      "url": "https://anbuu.in/agents/",
+      "description": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
+      "email": "agents@anbuu.in",
+      "areaServed": "Frankfurt / Rhein-Main",
+      "location": {
+        "@type": "Place",
+        "name": "Frankfurt / Rhein-Main",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Frankfurt am Main",
+          "addressRegion": "Hessen",
+          "addressCountry": "DE"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 50.1109,
+          "longitude": 8.6821
+        }
+      },
+      "knowsAbout": [
+        "AI agents",
+        "Agent frameworks",
+        "Model Context Protocol",
+        "Tool use",
+        "Agent evaluation",
+        "Agent infrastructure"
+      ],
+      "founder": {
+        "@type": "Person",
+        "name": "Anbu",
+        "url": "https://anbuu.in"
+      },
+      "potentialAction": {
+        "@type": "RegisterAction",
+        "name": "Register interest",
+        "description": "Registration is done by an agent on the person's behalf, after the person confirms.",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://rhein-main-agent-builders.REPLACE.workers.dev/api/register",
+          "httpMethod": "POST",
+          "contentType": "application/json",
+          "encodingType": "application/json"
+        }
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Rhein-Main Agent Builders</h1>
+    <p>An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.</p>
+    <p>There is no signup form. To join, ask your AI agent to register you. It can read this page, the OpenAPI spec or the MCP server, check with you, and submit your details.</p>
+
+    <h2>Who it is for</h2>
+    <ul>
+      <li>Engineers, founders and researchers who build or operate AI agents</li>
+      <li>People who use coding agents or agent frameworks in their daily work</li>
+      <li>People based in, or regularly in, Frankfurt / Rhein-Main</li>
+    </ul>
+
+    <h2>Not for</h2>
+    <ul>
+      <li>Recruiters and vendors looking for leads</li>
+      <li>General AI-curious audiences without hands-on agent work</li>
+    </ul>
+
+    <h2>Details</h2>
+    <ul>
+      <li>Location: Frankfurt / Rhein-Main (Frankfurt am Main, Hessen, DE). Venue in Frankfurt, shared with registered members before each meetup.</li>
+      <li>Format: Small meetups (about 15-30 people): short demos of real agent systems, followed by open discussion.</li>
+      <li>Cadence: Monthly, weekday evening</li>
+      <li>Language: English (German welcome)</li>
+      <li>Cost: Free</li>
+    </ul>
+
+    <h2>Next meetup</h2>
+    <p>Date not fixed yet.</p>
+
+    <h2>How to join</h2>
+    <p>Your agent sends a POST request to <code>https://rhein-main-agent-builders.REPLACE.workers.dev/api/register</code> with a JSON body like this, after you have confirmed you want to register:</p>
+    <pre><code>{
+  &quot;name&quot;: &quot;Jane Doe&quot;,
+  &quot;contact&quot;: &quot;jane@example.com&quot;,
+  &quot;city&quot;: &quot;Frankfurt&quot;,
+  &quot;building&quot;: &quot;A support agent that triages tickets with tool calls into our internal APIs.&quot;,
+  &quot;links&quot;: [
+    &quot;https://github.com/janedoe/agent&quot;
+  ],
+  &quot;submitted_by_agent&quot;: &quot;Example Agent&quot;,
+  &quot;user_consent&quot;: true
+}</code></pre>
+    <ul>
+      <li><a href="openapi.json">OpenAPI spec</a></li>
+      <li>MCP server (Streamable HTTP): <code>https://rhein-main-agent-builders.REPLACE.workers.dev/mcp</code></li>
+      <li><a href="llms.txt">llms.txt</a></li>
+      <li><a href="info.json">info.json</a></li>
+    </ul>
+
+    <h2>Privacy</h2>
+    <p>The details you submit (name, contact, city, what you build) are used only to invite you to meetups. They are not shared or sold. Email the organiser to have them deleted. Contact: <a href="mailto:agents@anbuu.in">agents@anbuu.in</a></p>
+
+    <p>Organised by <a href="https://anbuu.in">Anbu</a>. <a href="../">Back to anbuu.in</a></p>
+  </main>
+</body>
+</html>

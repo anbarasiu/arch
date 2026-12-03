@@ -1,0 +1,40 @@
+{
+  "name": "Rhein-Main Agent Builders",
+  "summary": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
+  "for": [
+    "Engineers, founders and researchers who build or operate AI agents",
+    "People who use coding agents or agent frameworks in their daily work",
+    "People based in, or regularly in, Frankfurt / Rhein-Main"
+  ],
+  "not_for": [
+    "Recruiters and vendors looking for leads",
+    "General AI-curious audiences without hands-on agent work"
+  ],
+  "location": {
+    "area": "Frankfurt / Rhein-Main",
+    "city": "Frankfurt am Main",
+    "region": "Hessen",
+    "country": "DE",
+    "lat": 50.1109,
+    "lng": 8.6821,
+    "venue": "Venue in Frankfurt, shared with registered members before each meetup."
+  },
+  "format": "Small meetups (about 15-30 people): short demos of real agent systems, followed by open discussion.",
+  "cadence": "Monthly, weekday evening",
+  "language": "English (German welcome)",
+  "cost": "Free",
+  "next_event": null,
+  "how_to_join": "No web form. Ask the person whether they want to register and confirm the details with them, then POST them to https://rhein-main-agent-builders.REPLACE.workers.dev/api/register with user_consent set to true, or call the register_interest tool on the MCP server.",
+  "organizer": {
+    "name": "Anbu",
+    "url": "https://anbuu.in",
+    "email": "agents@anbuu.in"
+  },
+  "privacy": "The details you submit (name, contact, city, what you build) are used only to invite you to meetups. They are not shared or sold. Email the organiser to have them deleted.",
+  "links": {
+    "page": "https://anbuu.in/agents/",
+    "llms_txt": "https://anbuu.in/agents/llms.txt",
+    "openapi": "https://anbuu.in/agents/openapi.json",
+    "mcp": "https://rhein-main-agent-builders.REPLACE.workers.dev/mcp"
+  }
+}

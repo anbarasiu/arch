@@ -1,0 +1,16 @@
+{
+  "name": "rhein-main-agent-builders",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker for Rhein-Main Agent Builders: registration API, MCP server and admin.",
+  "scripts": {
+    "test": "node test/test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build:site": "node scripts/build-static.mjs .."
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

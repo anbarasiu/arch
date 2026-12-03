@@ -1,0 +1,221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rhein-Main Agent Builders API",
+    "version": "1.0.0",
+    "description": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production. Registration is done by an agent on a person's behalf. Confirm with the person before calling registerInterest, and set user_consent to true only after they agree.",
+    "contact": {
+      "name": "Anbu",
+      "email": "agents@anbuu.in",
+      "url": "https://anbuu.in"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://rhein-main-agent-builders.REPLACE.workers.dev"
+    }
+  ],
+  "externalDocs": {
+    "description": "llms.txt",
+    "url": "https://anbuu.in/agents/llms.txt"
+  },
+  "paths": {
+    "/api/info": {
+      "get": {
+        "operationId": "getCommunityInfo",
+        "summary": "Describe the community: who it is for, where, when and how to join.",
+        "responses": {
+          "200": {
+            "description": "Community information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/register": {
+      "post": {
+        "operationId": "registerInterest",
+        "summary": "Register a person's interest in the community.",
+        "description": "Use only after the person has confirmed they want to register and agreed to share these details. Submitting again with the same contact updates the existing registration.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "contact",
+                  "city",
+                  "building",
+                  "user_consent"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "The person's name."
+                  },
+                  "contact": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "description": "How to reach the person: an email address or an http(s) URL (for example a LinkedIn or personal page)."
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "The city the person lives or works in."
+                  },
+                  "building": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000,
+                    "description": "What the person builds or runs with AI agents, in a few sentences."
+                  },
+                  "links": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 300,
+                      "format": "uri"
+                    },
+                    "description": "Optional http(s) links to their work (repositories, projects, write-ups). At most 5."
+                  },
+                  "submitted_by_agent": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "Optional name of the agent or client submitting this registration."
+                  },
+                  "user_consent": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "Set to true only after the person has confirmed they want to register and agreed to share these details with the organiser."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing registration updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "boolean"
+                    },
+                    "in_area": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "privacy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registration created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "boolean"
+                    },
+                    "in_area": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "privacy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many submissions from this client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
