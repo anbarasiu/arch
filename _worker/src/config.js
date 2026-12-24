@@ -8,7 +8,7 @@ export const config = {
   version: "1.1.0",
 
   siteUrl: "https://anbuu.in/agents",
-  apiUrl: "https://german-agent-builders.REPLACE.workers.dev", // TODO: set after the first deploy
+  apiUrl: "https://api.anbuu.in",
 
   summary:
     "A new community, based in Frankfurt, for people in Germany who build with AI agents: " +

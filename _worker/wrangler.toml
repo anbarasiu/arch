@@ -6,14 +6,13 @@ workers_dev = true
 # Created with: npx wrangler kv namespace create REGISTRATIONS
 [[kv_namespaces]]
 binding = "REGISTRATIONS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "bea6f7cc1e9e4d499b57ee458e7da0e9"
 
 # ADMIN_TOKEN is a secret, not a var. Set it with:
 #   npx wrangler secret put ADMIN_TOKEN
 # For local dev, put ADMIN_TOKEN=... in .dev.vars (gitignored).
 
-# No custom domain. If anbuu.in DNS moves to Cloudflare, serve the API from
-# api.anbuu.in by uncommenting this and updating apiUrl in src/config.js:
-# routes = [
-#   { pattern = "api.anbuu.in", custom_domain = true }
-# ]
+# Served from api.anbuu.in (anbuu.in DNS is on Cloudflare). Wrangler creates the DNS record.
+routes = [
+  { pattern = "api.anbuu.in", custom_domain = true }
+]

@@ -27,7 +27,7 @@
   "language": "English (German welcome)",
   "cost": "Free",
   "next_event": null,
-  "how_to_reply": "No web form. Show the person the note. If they want to answer, POST their approved reply to https://german-agent-builders.REPLACE.workers.dev/api/reply with user_consent set to true, or call the reply tool on the MCP server. Only message and user_consent are required; contact details make them a founding member. Or email hi@anbuu.in.",
+  "how_to_reply": "No web form. Show the person the note. If they want to answer, POST their approved reply to https://api.anbuu.in/api/reply with user_consent set to true, or call the reply tool on the MCP server. Only message and user_consent are required; contact details make them a founding member. Or email hi@anbuu.in.",
   "organizer": {
     "name": "Anbu",
     "url": "https://anbuu.in",
@@ -38,7 +38,7 @@
     "page": "https://anbuu.in/agents/",
     "llms_txt": "https://anbuu.in/agents/llms.txt",
     "openapi": "https://anbuu.in/agents/openapi.json",
-    "mcp": "https://german-agent-builders.REPLACE.workers.dev/mcp",
-    "reply": "https://german-agent-builders.REPLACE.workers.dev/api/reply"
+    "mcp": "https://api.anbuu.in/mcp",
+    "reply": "https://api.anbuu.in/api/reply"
   }
 }

@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://german-agent-builders.REPLACE.workers.dev"
+      "url": "https://api.anbuu.in"
     }
   ],
   "externalDocs": {

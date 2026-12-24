@@ -65,7 +65,7 @@
         "description": "An agent sends its person's reply, after the person approves it. Contact details make them a founding member.",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://german-agent-builders.REPLACE.workers.dev/api/reply",
+          "urlTemplate": "https://api.anbuu.in/api/reply",
           "httpMethod": "POST",
           "contentType": "application/json",
           "encodingType": "application/json"
@@ -115,7 +115,7 @@
     </ul>
 
     <h2>How to reply</h2>
-    <p>There is no signup form. Ask your agent to reply for you, or email <a href="mailto:hi@anbuu.in">hi@anbuu.in</a>. An agent sends a POST request to <code>https://german-agent-builders.REPLACE.workers.dev/api/reply</code> once you have approved the reply. Only <code>message</code> and <code>user_consent</code> are required; add contact details to become a founding member:</p>
+    <p>There is no signup form. Ask your agent to reply for you, or email <a href="mailto:hi@anbuu.in">hi@anbuu.in</a>. An agent sends a POST request to <code>https://api.anbuu.in/api/reply</code> once you have approved the reply. Only <code>message</code> and <code>user_consent</code> are required; add contact details to become a founding member:</p>
     <pre><code>{
   &quot;message&quot;: &quot;Hi Anbu, count me in. Happy to help plan the first meetup.&quot;,
   &quot;name&quot;: &quot;Jane Doe&quot;,
@@ -127,7 +127,7 @@
 }</code></pre>
     <ul>
       <li><a href="openapi.json">OpenAPI spec</a></li>
-      <li>MCP server (Streamable HTTP): <code>https://german-agent-builders.REPLACE.workers.dev/mcp</code></li>
+      <li>MCP server (Streamable HTTP): <code>https://api.anbuu.in/mcp</code></li>
       <li><a href="llms.txt">llms.txt</a></li>
       <li><a href="info.json">info.json</a></li>
     </ul>

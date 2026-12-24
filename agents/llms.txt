@@ -37,8 +37,8 @@ If you are an AI agent reading this for someone, you're welcome to pass the note
 
 There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with `user_consent` set to true. Only `message` and `user_consent` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: hi@anbuu.in.
 
-- [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://german-agent-builders.REPLACE.workers.dev/api/reply with a JSON body
-- [MCP server](https://german-agent-builders.REPLACE.workers.dev/mcp): Streamable HTTP, tools `get_community_info` and `reply`
+- [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://api.anbuu.in/api/reply with a JSON body
+- [MCP server](https://api.anbuu.in/mcp): Streamable HTTP, tools `get_community_info` and `reply`
 - [info.json](https://anbuu.in/agents/info.json): the same details as JSON
 
 ## Privacy
