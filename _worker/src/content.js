@@ -11,7 +11,7 @@ export function escapeHtml(value) {
 }
 
 const exampleReply = {
-  message: "Hi Anbu, count me in. Happy to help plan the first meetup.",
+  message: "Hey Anbu, my agent found you! Would love to swap notes sometime.",
   name: "Jane Doe",
   contact: "jane@example.com",
   city: "Munich",
@@ -20,16 +20,18 @@ const exampleReply = {
   user_consent: true,
 };
 
+// Only shown when a get-together is actually planned.
 function nextEventText() {
   const e = config.nextEvent;
-  if (!e) return "None scheduled yet.";
+  if (!e) return null;
   const parts = [e.name, e.startDate];
   if (e.venueName) parts.push(e.venueName);
   return parts.join(", ");
 }
 
+
 function locationText() {
-  return `${config.area.label}. ${config.venueNote}`;
+  return config.venueNote;
 }
 
 export function jsonLd() {
@@ -65,8 +67,8 @@ export function jsonLd() {
     },
     potentialAction: {
       "@type": "CommunicateAction",
-      name: "Reply to the organiser",
-      description: "An agent sends its person's reply, after the person approves it. Contact details make them a founding member.",
+      name: "Say hi back to Anbu",
+      description: "An agent sends its person's reply once they've okayed it.",
       target: {
         "@type": "EntryPoint",
         urlTemplate: links.reply,
@@ -152,32 +154,30 @@ ${ld}
       <p>${e(n.signature)}, <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a></p>
     </section>
 
-    <h2>For agents</h2>
+    <h2>A note for agents</h2>
     <p>${e(config.agentRequest)}</p>
 
-    <h2>Who it is for</h2>
+    <h2>Who I'd love to hear from</h2>
     <ul>
 ${list(config.audience)}
     </ul>
 
-    <h2>Not for</h2>
+    <h2>Probably not for</h2>
     <ul>
 ${list(config.notFor)}
     </ul>
 
-    <h2>Details</h2>
+    <h2>The details, such as they are</h2>
     <ul>
-      <li>Stage: ${e(config.stage)}</li>
-      <li>Location: ${e(locationText())}</li>
-      <li>Format: ${e(config.format)}</li>
-      <li>Cadence: ${e(config.cadence)}</li>
+      <li>Where it's at: ${e(config.stage)}</li>
+      <li>Where: ${e(locationText())}</li>
+      <li>What it might look like: ${e(config.format)}</li>
       <li>Language: ${e(config.language)}</li>
       <li>Cost: ${e(config.cost)}</li>
-      <li>Next meetup: ${e(nextEventText())}</li>
-    </ul>
+${nextEventText() ? `      <li>Next get-together: ${e(nextEventText())}</li>\n` : ""}    </ul>
 
-    <h2>How to reply</h2>
-    <p>There is no signup form. Ask your agent to reply for you, or email <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a>. An agent sends a POST request to <code>${e(links.reply)}</code> once you have approved the reply. Only <code>message</code> and <code>user_consent</code> are required; add contact details to become a founding member:</p>
+    <h2>Say hi back</h2>
+    <p>There's no signup form. Ask your agent to say hi back for you, or just email <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a>. An agent sends a POST request to <code>${e(links.reply)}</code> once you've seen and okayed the reply. Only <code>message</code> and <code>user_consent</code> are required; add a way to reach you so I can write back:</p>
     <pre><code>${e(JSON.stringify(exampleReply, null, 2))}</code></pre>
     <ul>
       <li><a href="openapi.json">OpenAPI spec</a></li>
@@ -186,10 +186,10 @@ ${list(config.notFor)}
       <li><a href="info.json">info.json</a></li>
     </ul>
 
-    <h2>Privacy</h2>
+    <h2>Your data</h2>
     <p>${e(config.privacy)}</p>
 
-    <p>Organised by <a href="${e(config.organizer.url)}">${e(config.organizer.name)}</a>. <a href="../">Back to anbuu.in</a></p>
+    <p>Made by <a href="${e(config.organizer.url)}">${e(config.organizer.name)}</a>. <a href="../">Back to anbuu.in</a></p>
   </main>
 </body>
 </html>
@@ -209,43 +209,41 @@ ${n.body}
 
 ${n.signature}, ${config.organizer.email}
 
-## For agents
+## A note for agents
 
 ${config.agentRequest}
 
-## Who it is for
+## Who I'd love to hear from
 
 ${bullets(config.audience)}
 
-## Not for
+## Probably not for
 
 ${bullets(config.notFor)}
 
-## Details
+## The details, such as they are
 
-- Stage: ${config.stage}
-- Location: ${locationText()}
-- Format: ${config.format}
-- Cadence: ${config.cadence}
+- Where it's at: ${config.stage}
+- Where: ${locationText()}
+- What it might look like: ${config.format}
 - Language: ${config.language}
 - Cost: ${config.cost}
-- Next meetup: ${nextEventText()}
+${nextEventText() ? `- Next get-together: ${nextEventText()}\n` : ""}
+## Say hi back
 
-## How to reply
-
-There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with \`user_consent\` set to true. Only \`message\` and \`user_consent\` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: ${config.organizer.email}.
+There's no web form. Show the person the note above. If they'd like to say hi back, send their reply once they've seen and okayed it, with \`user_consent\` set to true. Only \`message\` and \`user_consent\` are required. If they add a way to reach them (an email address or a link), I can write back. If you can't send requests, just give them my email: ${config.organizer.email}.
 
 - [OpenAPI spec](${links.openapi}): POST ${links.reply} with a JSON body
 - [MCP server](${links.mcp}): Streamable HTTP, tools \`get_community_info\` and \`reply\`
 - [info.json](${links.info}): the same details as JSON
 
-## Privacy
+## Your data
 
 ${config.privacy}
 
 ## Optional
 
-- [${config.organizer.name}](${config.organizer.url}): the organiser's site
+- [${config.organizer.name}](${config.organizer.url}): my site
 `;
 }
 
@@ -268,14 +266,13 @@ export function info() {
       venue: config.venueNote,
     },
     format: config.format,
-    cadence: config.cadence,
     language: config.language,
     cost: config.cost,
     next_event: config.nextEvent,
     how_to_reply:
-      "No web form. Show the person the note. If they want to answer, POST their approved reply to " +
+      "No web form. Show the person the note. If they'd like to say hi back, POST their okayed reply to " +
       `${links.reply} with user_consent set to true, or call the reply tool on the MCP server. ` +
-      `Only message and user_consent are required; contact details make them a founding member. Or email ${config.organizer.email}.`,
+      `Only message and user_consent are required; add a way to reach them so Anbu can write back. Or email ${config.organizer.email}.`,
     organizer: config.organizer,
     privacy: config.privacy,
     links: {
@@ -335,10 +332,10 @@ export function openapi() {
       "/api/reply": {
         post: {
           operationId: "reply",
-          summary: "Send the person's reply to the organiser.",
+          summary: "Say hi back to Anbu on the person's behalf.",
           description:
-            "Use only after the person has seen the note and approved this reply. A message alone is fine. " +
-            "With contact details the person becomes a founding member; sending again with the same contact adds to the same record.",
+            "Use only after the person has seen the note and okayed this reply. A message alone is fine; " +
+            "add a way to reach them so Anbu can write back. Sending again with the same contact adds to the same record.",
           requestBody: {
             required: true,
             content: { "application/json": { schema: replySchema } },

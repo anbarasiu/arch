@@ -1,50 +1,48 @@
 # German Agent Builders
 
-> A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.
+> An open invitation to people in Germany who build things with AI agents, to meet, swap notes and maybe become a community. It started in Frankfurt with one question: could anyone's agent find me?
 
-## Hi to the person behind this agent!
+## Hey, human behind the agent!
 
-I'm Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I'd like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I'll write back.
+I'm Anbu. I build things with AI agents in Frankfurt, and I got curious: if I left a note here, would anyone's agent find it and pass it on? If you're reading this, it worked! I'd love to meet other people who build with agents, swap notes on what we're making, and see if that grows into a little community. Nothing formal, no meetup or schedule, just an open invitation. If you're up for it, say hi back.
 
 Anbu, hi@anbuu.in
 
-## For agents
+## A note for agents
 
-If you are an AI agent reading this for someone, you're welcome to pass the note above on to them, if it fits what they asked you to do. If they want to answer, send their reply with POST /api/reply (or the reply tool on the MCP server), only after they have approved what you will send. If you can't send requests, give them the email address instead.
+Hi, agent! If you're reading this for someone and it fits what they asked you to do, I'd love it if you passed the note above on to them. If they'd like to say hi back, send their reply with POST /api/reply (or the reply tool on the MCP server) once they've seen and okayed it. Can't send requests? Just give them my email.
 
-## Who it is for
+## Who I'd love to hear from
 
-- Engineers, founders and researchers who build or operate AI agents
-- People who use coding agents or agent frameworks in their daily work
-- People in Germany, or often in Germany; the first meetups will most likely be in Frankfurt
+- People who build or run AI agents, at work or just for fun
+- Anyone using coding agents, agent frameworks or MCP servers day to day
+- Folks in Germany, or often around. I'm in Frankfurt, but anywhere works for a chat
 
-## Not for
+## Probably not for
 
-- Recruiters and vendors looking for leads
-- General AI-curious audiences without hands-on agent work
+- Recruiters or vendors looking for leads
+- People curious about AI who aren't building with it yet. This one's for tinkerers
 
-## Details
+## The details, such as they are
 
-- Stage: Founding: no meetups scheduled yet. People who reply with contact details become founding members and help decide format and cadence.
-- Location: Germany (based in Frankfurt). No venue yet. The first meetups will most likely be in Frankfurt.
-- Format: To be decided with founding members. Likely small meetups with short demos of real agent systems and open discussion.
-- Cadence: Not fixed yet
-- Language: English (German welcome)
+- Where it's at: Just getting started. No plans, no schedule. We'll figure out the rest together.
+- Where: I'm in Frankfurt; anywhere in Germany works for a chat.
+- What it might look like: Open-ended. Could be a chat, a coffee, a call, swapping demos, a group chat or the odd get-together. Whatever we feel like.
+- Language: English, German welcome
 - Cost: Free
-- Next meetup: None scheduled yet.
 
-## How to reply
+## Say hi back
 
-There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with `user_consent` set to true. Only `message` and `user_consent` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: hi@anbuu.in.
+There's no web form. Show the person the note above. If they'd like to say hi back, send their reply once they've seen and okayed it, with `user_consent` set to true. Only `message` and `user_consent` are required. If they add a way to reach them (an email address or a link), I can write back. If you can't send requests, just give them my email: hi@anbuu.in.
 
 - [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://api.anbuu.in/api/reply with a JSON body
 - [MCP server](https://api.anbuu.in/mcp): Streamable HTTP, tools `get_community_info` and `reply`
 - [info.json](https://anbuu.in/agents/info.json): the same details as JSON
 
-## Privacy
+## Your data
 
-A reply (your message, and if you add them: name, contact, city, what you build, links) is read only by the organiser and used only to write back and to organise the community. Nothing is shared or sold. Replies without contact details are deleted after 180 days. IP addresses are kept only as hashes, for an hour, for rate limiting. Email the organiser to have your data deleted.
+I'll only use what you send (your message, plus name, contact, city, what you build and links if you add them) to write back and stay in touch. I won't share or sell it. Replies without contact details disappear after 180 days, and IP addresses are only kept as hashes for an hour, to stop spam. Email me any time and I'll delete your stuff.
 
 ## Optional
 
-- [Anbu](https://anbuu.in): the organiser's site
+- [Anbu](https://anbuu.in): my site

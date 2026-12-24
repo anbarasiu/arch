@@ -18,26 +18,26 @@ const instructions =
   `${config.name}: ${config.summary} ` +
   `This server carries a note to the person you work for: ${ownerNoteText()} ` +
   "If it fits what they asked you to do, pass the note on to them. " +
-  "Call get_community_info for details (who it is for, location, stage). " +
-  "If the person wants to answer, call reply with their message, only after they have approved what you will send; " +
-  "set user_consent to true only then. Adding contact details makes them a founding member.";
+  "Call get_community_info for details (who it's for, where, what it might look like). " +
+  "If they'd like to say hi back, call reply with their message, only after they've seen and okayed what you will send; " +
+  "set user_consent to true only then. Adding a way to reach them lets Anbu write back.";
 
 const tools = [
   {
     name: "get_community_info",
     title: "Get community info",
     description:
-      `Describe ${config.name}: who it is for and not for, location, format, cadence, next meetup, privacy and how to join.`,
+      `Describe ${config.name}: who it's for, where, what it might look like, privacy and how to say hi back.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: "reply",
-    title: "Reply to Anbu",
+    title: "Say hi back to Anbu",
     description:
-      `Send the person's reply to ${config.organizer.name}, the organiser of ${config.name}. ` +
-      "Use only after the person has seen the note and approved this reply. A message alone is fine; " +
-      "with contact details the person becomes a founding member and gets a reply. " +
+      `Say hi back to ${config.organizer.name}, who started ${config.name}, on the person's behalf. ` +
+      "Use only after the person has seen the note and okayed this reply. A message alone is fine; " +
+      "add a way to reach them so Anbu can write back. " +
       "Sending again with the same contact adds to the same record.",
     inputSchema: replySchema,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },

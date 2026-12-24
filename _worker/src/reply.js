@@ -12,7 +12,7 @@ export const replySchema = {
       type: "string",
       minLength: 1,
       maxLength: 1000,
-      description: "The person's reply to Anbu, in their words or approved by them. Can be as short as \"hi\".",
+      description: "The person's message to Anbu, in their words or okayed by them. Can be as short as \"hi\".",
     },
     name: {
       type: "string",
@@ -24,7 +24,7 @@ export const replySchema = {
       minLength: 3,
       maxLength: 200,
       description:
-        "Optional. An email address or http(s) URL where Anbu can write back. With contact details, the person becomes a founding member.",
+        "Optional. An email address or http(s) URL where Anbu can write back.",
     },
     city: {
       type: "string",
@@ -51,7 +51,7 @@ export const replySchema = {
       type: "boolean",
       const: true,
       description:
-        "Set to true only after the person has seen the note, approved this reply and agreed to share the details in it.",
+        "Set to true only after the person has seen the note, okayed this reply and agreed to share the details in it.",
     },
   },
 };
@@ -177,12 +177,12 @@ export async function reply(env, input, ip) {
   const putOpts = contact ? {} : { expirationTtl: config.anonymousRetentionDays * 86400 };
   await env.REGISTRATIONS.put(key, JSON.stringify(record), putOpts);
 
-  const who = record.name || "you";
   const message = contact
-    ? `Thanks! ${config.organizer.name} will read this and write back to ${contact}. ` +
-      `${existing ? "Your earlier details are kept and updated." : `That makes ${who} a founding member of ${config.name}.`}`
-    : `Thanks! ${config.organizer.name} will read this. There is no contact address in it, so ${config.organizer.name} can't write back: ` +
-      `reply again with contact, or email ${config.organizer.email}.`;
+    ? existing
+      ? `Thanks for the update! ${config.organizer.name} will read it and get back to you at ${contact}.`
+      : `Yay, thanks for saying hi! ${config.organizer.name} will read this and write back to ${contact}.`
+    : `Thanks for saying hi! ${config.organizer.name} will read this. There's no way to reach you in it, though, ` +
+      `so to hear back, send another with contact details or email ${config.organizer.email}.`;
 
   return {
     status: existing ? 200 : 201,

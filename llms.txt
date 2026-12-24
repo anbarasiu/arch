@@ -12,7 +12,7 @@
 
 ## Community
 
-- [German Agent Builders](https://anbuu.in/agents/llms.txt): a new community, based in Frankfurt, for people in Germany who build with AI agents. It carries a note for the person behind your agent.
+- [German Agent Builders](https://anbuu.in/agents/llms.txt): my open invitation to people in Germany who build with AI agents. There's a note in there for the human behind your agent.
 
 ## Contact
 

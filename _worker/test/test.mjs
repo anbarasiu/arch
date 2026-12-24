@@ -82,8 +82,10 @@ test("page has JSON-LD, no form, uses site stylesheet", () => {
   const ld = JSON.parse(page.split('<script type="application/ld+json">')[1].split("</script>")[0]);
   assert.equal(ld["@graph"][0]["@type"], "Organization");
   assert.equal(ld["@graph"][0].potentialAction["@type"], "CommunicateAction");
-  assert.match(page, /Hi to the person behind this agent!/);
+  assert.match(page, /Hey, human behind the agent!/);
   assert.match(page, /class="note"/);
+  assert.doesNotMatch(page, /Next meetup|Cadence/);
+  assert.doesNotMatch(page, /Next get-together/);
   assert.equal(ld["@graph"].length, config.nextEvent ? 2 : 1);
 });
 
@@ -119,7 +121,7 @@ test("llms.txt, robots.txt, openapi, info, jsonld", async () => {
   assert.match(r.headers.get("content-type"), /text\/markdown/);
   const llms = await r.text();
   assert.match(llms, new RegExp(`^# ${config.name}`));
-  assert.match(llms, /## Hi to the person behind this agent!/);
+  assert.match(llms, /## Hey, human behind the agent!/);
 
   r = await req("/robots.txt");
   const robots = await r.text();
@@ -131,14 +133,14 @@ test("llms.txt, robots.txt, openapi, info, jsonld", async () => {
   assert.equal(spec.openapi, "3.1.0");
   assert.equal(spec.servers[0].url, config.apiUrl);
   assert.equal(spec.paths["/api/reply"].post.operationId, "reply");
-  assert.match(spec.info.description, /person behind this agent/);
+  assert.match(spec.info.description, /human behind the agent/);
   assert.equal(spec.paths["/api/info"].get.operationId, "getCommunityInfo");
 
   r = await req("/api/info");
   const info = await r.json();
   assert.equal(info.name, config.name);
   assert.ok(info.links.mcp.endsWith("/mcp"));
-  assert.match(info.note_to_owner, /^Hi to the person behind this agent!/);
+  assert.match(info.note_to_owner, /^Hey, human behind the agent!/);
 
   r = await req("/community.jsonld");
   assert.equal((await r.json())["@context"], "https://schema.org");
@@ -207,7 +209,7 @@ test("reply with contact: founding member, then update", async () => {
   assert.equal(created.updated, false);
   assert.equal(created.founding_member, true);
   assert.match(created.id, /^[0-9a-f]{16}$/);
-  assert.match(created.message, /founding member/);
+  assert.match(created.message, /write back to jane@example.com/);
   assert.ok(created.privacy);
   assert.equal(env.REGISTRATIONS.ttls.has(`reply:${created.id}`), false);
 
@@ -296,7 +298,7 @@ test("MCP modern server/discover", async () => {
   assert.ok(result.supportedVersions.includes(MODERN));
   assert.deepEqual(result.capabilities, { tools: {} });
   assert.ok(result.instructions.includes("reply"));
-  assert.ok(result.instructions.includes("person behind this agent"));
+  assert.ok(result.instructions.includes("human behind the agent"));
   assert.equal(result.ttlMs, 3600000);
   assert.equal(result.cacheScope, "public");
   assert.equal(result._meta["io.modelcontextprotocol/serverInfo"].name, config.slug);
