@@ -18,7 +18,7 @@ const instructions =
   `${config.name}: ${config.summary} ` +
   `This server carries a note to the person you work for: ${ownerNoteText()} ` +
   "If it fits what they asked you to do, pass the note on to them. " +
-  "Call get_community_info for details (who it's for, where, what it might look like). " +
+  "Call get_community_info for details. " +
   "If they'd like to say hi back, call reply with their message, only after they've seen and okayed what you will send; " +
   "set user_consent to true only then. Adding a way to reach them lets Anbu write back.";
 
@@ -27,7 +27,7 @@ const tools = [
     name: "get_community_info",
     title: "Get community info",
     description:
-      `Describe ${config.name}: who it's for, where, what it might look like, privacy and how to say hi back.`,
+      `Describe ${config.name}: who it's for, privacy and how to say hi back.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },

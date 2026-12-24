@@ -181,8 +181,8 @@ export async function reply(env, input, ip) {
     ? existing
       ? `Thanks for the update! ${config.organizer.name} will read it and get back to you at ${contact}.`
       : `Yay, thanks for saying hi! ${config.organizer.name} will read this and write back to ${contact}.`
-    : `Thanks for saying hi! ${config.organizer.name} will read this. There's no way to reach you in it, though, ` +
-      `so to hear back, send another with contact details or email ${config.organizer.email}.`;
+    : `Thanks for saying hi! ${config.organizer.name} will read this, but can't write back without a contact. ` +
+      `Send one, or email ${config.organizer.email}.`;
 
   return {
     status: existing ? 200 : 201,

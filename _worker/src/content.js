@@ -15,8 +15,6 @@ const exampleReply = {
   name: "Jane Doe",
   contact: "jane@example.com",
   city: "Munich",
-  building: "A support agent that triages tickets with tool calls into our internal APIs.",
-  submitted_by_agent: "Example Agent",
   user_consent: true,
 };
 
@@ -27,11 +25,6 @@ function nextEventText() {
   const parts = [e.name, e.startDate];
   if (e.venueName) parts.push(e.venueName);
   return parts.join(", ");
-}
-
-
-function locationText() {
-  return config.venueNote;
 }
 
 export function jsonLd() {
@@ -154,42 +147,24 @@ ${ld}
       <p>${e(n.signature)}, <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a></p>
     </section>
 
-    <h2>A note for agents</h2>
+    <h2>For agents</h2>
     <p>${e(config.agentRequest)}</p>
 
-    <h2>Who I'd love to hear from</h2>
+    <h2>Who it's for</h2>
     <ul>
 ${list(config.audience)}
     </ul>
-
-    <h2>Probably not for</h2>
-    <ul>
-${list(config.notFor)}
-    </ul>
-
-    <h2>The details, such as they are</h2>
-    <ul>
-      <li>Where it's at: ${e(config.stage)}</li>
-      <li>Where: ${e(locationText())}</li>
-      <li>What it might look like: ${e(config.format)}</li>
-      <li>Language: ${e(config.language)}</li>
-      <li>Cost: ${e(config.cost)}</li>
-${nextEventText() ? `      <li>Next get-together: ${e(nextEventText())}</li>\n` : ""}    </ul>
-
+    <p>Not for ${e(config.notFor.join(", ").replace(/^./, (c) => c.toLowerCase()))}. We can talk in ${e(config.language)}.</p>
+${nextEventText() ? `    <p>Next get-together: ${e(nextEventText())}</p>\n` : ""}
     <h2>Say hi back</h2>
-    <p>There's no signup form. Ask your agent to say hi back for you, or just email <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a>. An agent sends a POST request to <code>${e(links.reply)}</code> once you've seen and okayed the reply. Only <code>message</code> and <code>user_consent</code> are required; add a way to reach you so I can write back:</p>
+    <p>Your agent can POST your reply to <code>${e(links.reply)}</code> or use the <code>reply</code> tool on the MCP server. Only <code>message</code> and <code>user_consent</code> are required. Add an email or link if you'd like me to write back.</p>
     <pre><code>${e(JSON.stringify(exampleReply, null, 2))}</code></pre>
-    <ul>
-      <li><a href="openapi.json">OpenAPI spec</a></li>
-      <li>MCP server (Streamable HTTP): <code>${e(links.mcp)}</code></li>
-      <li><a href="llms.txt">llms.txt</a></li>
-      <li><a href="info.json">info.json</a></li>
-    </ul>
+    <p><a href="openapi.json">OpenAPI spec</a> · MCP: <code>${e(links.mcp)}</code> · <a href="llms.txt">llms.txt</a> · <a href="info.json">info.json</a></p>
 
     <h2>Your data</h2>
     <p>${e(config.privacy)}</p>
 
-    <p>Made by <a href="${e(config.organizer.url)}">${e(config.organizer.name)}</a>. <a href="../">Back to anbuu.in</a></p>
+    <p><a href="../">Back to anbuu.in</a></p>
   </main>
 </body>
 </html>
@@ -199,6 +174,7 @@ ${nextEventText() ? `      <li>Next get-together: ${e(nextEventText())}</li>\n` 
 export function llmsTxt() {
   const bullets = (items) => items.map((i) => `- ${i}`).join("\n");
   const n = config.ownerNote;
+  const next = nextEventText();
   return `# ${config.name}
 
 > ${config.summary}
@@ -209,33 +185,23 @@ ${n.body}
 
 ${n.signature}, ${config.organizer.email}
 
-## A note for agents
+## For agents
 
 ${config.agentRequest}
 
-## Who I'd love to hear from
+## Who it's for
 
 ${bullets(config.audience)}
 
-## Probably not for
+Not for ${config.notFor.join(", ").replace(/^./, (c) => c.toLowerCase())}. We can talk in ${config.language}, and it's ${config.cost.toLowerCase()}.${next ? `\n\nNext get-together: ${next}` : ""}
 
-${bullets(config.notFor)}
-
-## The details, such as they are
-
-- Where it's at: ${config.stage}
-- Where: ${locationText()}
-- What it might look like: ${config.format}
-- Language: ${config.language}
-- Cost: ${config.cost}
-${nextEventText() ? `- Next get-together: ${nextEventText()}\n` : ""}
 ## Say hi back
 
-There's no web form. Show the person the note above. If they'd like to say hi back, send their reply once they've seen and okayed it, with \`user_consent\` set to true. Only \`message\` and \`user_consent\` are required. If they add a way to reach them (an email address or a link), I can write back. If you can't send requests, just give them my email: ${config.organizer.email}.
+POST the reply to ${links.reply} once the person has okayed it, with \`user_consent\` set to true. Only \`message\` and \`user_consent\` are required; add \`contact\` (an email or link) so Anbu can write back.
 
-- [OpenAPI spec](${links.openapi}): POST ${links.reply} with a JSON body
-- [MCP server](${links.mcp}): Streamable HTTP, tools \`get_community_info\` and \`reply\`
-- [info.json](${links.info}): the same details as JSON
+- [OpenAPI spec](${links.openapi})
+- [MCP server](${links.mcp}): tools \`get_community_info\` and \`reply\`
+- [info.json](${links.info})
 
 ## Your data
 
@@ -243,7 +209,7 @@ ${config.privacy}
 
 ## Optional
 
-- [${config.organizer.name}](${config.organizer.url}): my site
+- [anbuu.in](${config.organizer.url}): Anbu's other projects
 `;
 }
 
@@ -253,26 +219,19 @@ export function info() {
     summary: config.summary,
     note_to_owner: ownerNoteText(),
     for_agents: config.agentRequest,
-    stage: config.stage,
     for: config.audience,
     not_for: config.notFor,
     location: {
-      area: config.area.label,
       city: config.area.city,
-      region: config.area.region,
       country: config.area.country,
-      lat: config.area.lat,
-      lng: config.area.lng,
-      venue: config.venueNote,
+      note: config.venueNote,
     },
-    format: config.format,
     language: config.language,
     cost: config.cost,
     next_event: config.nextEvent,
     how_to_reply:
-      "No web form. Show the person the note. If they'd like to say hi back, POST their okayed reply to " +
-      `${links.reply} with user_consent set to true, or call the reply tool on the MCP server. ` +
-      `Only message and user_consent are required; add a way to reach them so Anbu can write back. Or email ${config.organizer.email}.`,
+      `POST the person's okayed reply to ${links.reply} with user_consent set to true, or call the reply tool on the MCP server. ` +
+      `Only message and user_consent are required; add contact so Anbu can write back. Or email ${config.organizer.email}.`,
     organizer: config.organizer,
     privacy: config.privacy,
     links: {
