@@ -2,6 +2,7 @@ import { config } from "./config.js";
 import { info, jsonLd, llmsTxt, openapi, robotsTxt } from "./content.js";
 import { handleMcp } from "./mcp.js";
 import { listReplies, reply } from "./reply.js";
+import { notify } from "./notify.js";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -75,7 +76,7 @@ async function readJson(request) {
   }
 }
 
-async function route(request, env) {
+async function route(request, env, ctx) {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
@@ -118,7 +119,12 @@ async function route(request, env) {
     if (pathname === "/api/reply") {
       const body = await readJson(request);
       if (!body.ok) return json({ ok: false, errors: ["body: invalid JSON"] }, 400);
-      const { status, body: out } = await reply(env, body.value, clientIp(request));
+      const { status, body: out, saved } = await reply(env, body.value, clientIp(request));
+      if (saved) {
+        const sending = notify(env, saved.record, saved.entry, saved.updated);
+        if (ctx?.waitUntil) ctx.waitUntil(sending);
+        else await sending;
+      }
       return json(out, status);
     }
     if (pathname === "/admin/delete") {
@@ -139,9 +145,9 @@ async function route(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
-      return withCors(await route(request, env));
+      return withCors(await route(request, env, ctx));
     } catch (err) {
       console.error(err);
       return withCors(json({ ok: false, error: "Internal error" }, 500));

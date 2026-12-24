@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 import { config } from "../src/config.js";
 import { html, jsonLd } from "../src/content.js";
+import { notify, buildRawEmail } from "../src/notify.js";
 
 class MockKV {
   constructor() {
@@ -416,6 +417,50 @@ test("MCP legacy initialize, notification, list, call", async () => {
   r = await mcpLegacy("does/not/exist");
   assert.equal(r.status, 200);
   assert.equal((await r.json()).error.code, -32601);
+});
+
+test("notify emails the reply to NOTIFY_TO with Reply-To set to the contact", async () => {
+  const sent = [];
+  class EmailMessage { constructor(from, to, raw) { Object.assign(this, { from, to, raw }); } }
+  const e = { NOTIFY: { send: async (m) => sent.push(m) }, NOTIFY_TO: "me@example.org" };
+  const record = { id: "abcd", name: "Jane Doe", contact: "jane@example.com", city: "Munich", links: [] };
+  const ok = await notify(e, record, { message: "Grüße! my agent found you" }, false, { EmailMessage });
+  assert.equal(ok, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].from, config.organizer.email);
+  assert.equal(sent[0].to, "me@example.org");
+  const [head, body] = sent[0].raw.split("\r\n\r\n");
+  assert.match(head, /^Reply-To: jane@example\.com$/m);
+  assert.match(head, /^Message-ID: <.+@anbuu\.in>$/m);
+  const text = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\r\n/g, "")), (c) => c.charCodeAt(0)));
+  assert.match(text, /Grüße! my agent found you/);
+  assert.match(text, /City: Munich/);
+});
+
+test("notify skips quietly without the binding or secret, and headers can't be injected", async () => {
+  assert.equal(await notify({}, {}, {}, false), false);
+  const raw = buildRawEmail({
+    from: "hi@anbuu.in", to: "me@example.org", subject: "x\r\nBcc: evil@example.com", text: "t",
+    replyTo: "https://example.com\r\nBcc: evil@example.com", messageId: "1", date: new Date(0),
+  });
+  const head = raw.split("\r\n\r\n")[0];
+  assert.doesNotMatch(head, /^Bcc:/im);
+  assert.doesNotMatch(head, /^Reply-To:/m);
+});
+
+test("a failing email still saves the reply", async () => {
+  env.NOTIFY = { send: async () => { throw new Error("boom"); } };
+  env.NOTIFY_TO = "me@example.org";
+  const origError = console.error;
+  console.error = () => {};
+  try {
+    const r = await req("/api/reply", { method: "POST", body: valid() });
+    assert.equal(r.status, 201);
+    const { id } = await r.json();
+    assert.ok(env.REGISTRATIONS.store.has(`reply:${id}`));
+  } finally {
+    console.error = origError;
+  }
 });
 
 // ---- Runner ----

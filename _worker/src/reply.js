@@ -186,6 +186,7 @@ export async function reply(env, input, ip) {
 
   return {
     status: existing ? 200 : 201,
+    saved: { record, entry, updated: Boolean(existing) },
     body: {
       ok: true,
       id,

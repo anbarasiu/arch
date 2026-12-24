@@ -17,3 +17,8 @@ id = "bea6f7cc1e9e4d499b57ee458e7da0e9"
 # ADMIN_TOKEN is a secret, not a var. Set it with:
 #   npx wrangler secret put ADMIN_TOKEN
 # For local dev, put ADMIN_TOKEN=... in .dev.vars (gitignored).
+
+# Emails Anbu about new replies. No fixed destination here so the address stays out of the repo:
+# the Worker sends to the NOTIFY_TO secret, which must be a verified Email Routing destination.
+[[send_email]]
+name = "NOTIFY"

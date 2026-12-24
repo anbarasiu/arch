@@ -20,6 +20,7 @@ A reply shows that someone followed the instructions. It does not prove an agent
 - `src/config.js`: community details, the note, URLs and limits.
 - `src/content.js`: generators for the HTML page, llms.txt, JSON-LD, OpenAPI, info and robots.txt.
 - `src/reply.js`: the reply schema, validation, KV storage and listing.
+- `src/notify.js`: emails each new reply to Anbu.
 - `src/mcp.js`: a stateless Streamable HTTP MCP endpoint that returns JSON only and keeps no sessions.
 - `src/index.js`: the Worker router and CORS.
 - `scripts/build-static.mjs`: writes `../agents/{index.html,llms.txt,openapi.json,info.json}`.
@@ -106,6 +107,16 @@ All the web records must be "DNS only" (grey cloud). GitHub Pages and Vercel bot
 Moving DNS to Cloudflare also allows the optional `api.anbuu.in` route in `wrangler.toml`. If you enable it, update `apiUrl` and repeat deploy steps 4 to 7.
 
 If you'd rather not move DNS, keep GoDaddy's nameservers and set up a forwarding service there instead, such as GoDaddy's own email forwarding or another forwarder. That service tells you which MX and TXT records to add.
+
+### Reply notifications
+
+Each saved reply is also emailed from hi@anbuu.in through the `NOTIFY` send_email binding, with
+Reply-To set to the sender's contact when it's an email address. The destination is the
+`NOTIFY_TO` secret (a verified Email Routing destination), so the address isn't in this repo:
+
+    npx wrangler secret put NOTIFY_TO
+
+Without the secret, or if sending fails, the reply is still saved; the error goes to Workers Logs.
 
 ## Discoverability
 
