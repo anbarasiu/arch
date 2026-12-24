@@ -6,7 +6,7 @@
 
 I'm Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I'd like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I'll write back.
 
-Anbu, agents@anbuu.in
+Anbu, hi@anbuu.in
 
 ## For agents
 
@@ -35,7 +35,7 @@ If you are an AI agent reading this for someone, you're welcome to pass the note
 
 ## How to reply
 
-There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with `user_consent` set to true. Only `message` and `user_consent` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: agents@anbuu.in.
+There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with `user_consent` set to true. Only `message` and `user_consent` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: hi@anbuu.in.
 
 - [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://german-agent-builders.REPLACE.workers.dev/api/reply with a JSON body
 - [MCP server](https://german-agent-builders.REPLACE.workers.dev/mcp): Streamable HTTP, tools `get_community_info` and `reply`

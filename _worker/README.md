@@ -76,9 +76,9 @@ npx wrangler deploy --dry-run              # bundle check
 6. `npm run build:site` to regenerate `../agents/`
 7. Commit and push the site
 
-## Email (agents@anbuu.in)
+## Email (hi@anbuu.in)
 
-The note gives `agents@anbuu.in` as the contact address. anbuu.in is registered at GoDaddy and has no email set up, so that address doesn't work yet. Cloudflare Email Routing can forward it to an existing inbox for free, but Cloudflare must run the domain's DNS to do that. GoDaddy stays the registrar; only the nameservers change.
+The note gives `hi@anbuu.in` as the contact address (the landing page already uses it). anbuu.in is registered at GoDaddy and has no email set up, so that address doesn't work yet. Cloudflare Email Routing can forward it to an existing inbox for free, but Cloudflare must run the domain's DNS to do that. GoDaddy stays the registrar; only the nameservers change.
 
 These were the public DNS records on 2026-12-24, at GoDaddy's nameservers `ns03`/`ns04.domaincontrol.com`, with DNSSEC off:
 
@@ -100,7 +100,7 @@ All the web records must be "DNS only" (grey cloud). GitHub Pages and Vercel bot
 1. Add `anbuu.in` to a Cloudflare account on the free plan. Cloudflare scans the existing records.
 2. Compare the scan with the table above. Add anything that's missing, set every web record to DNS only, and delete the GoDaddy leftovers.
 3. At GoDaddy, under the domain's DNS, then Nameservers, choose your own nameservers and enter the two that Cloudflare assigns. Propagation can take up to a day. Leave DNSSEC off at GoDaddy until the move is finished.
-4. In Cloudflare, go to Email, then Email Routing. Enable it (Cloudflare adds the MX and SPF records), verify the destination inbox, and add a rule that forwards `agents@anbuu.in`, and `hi@anbuu.in` if wanted, to that inbox.
+4. In Cloudflare, go to Email, then Email Routing. Enable it (Cloudflare adds the MX and SPF records), verify the destination inbox, and add a rule that forwards `hi@anbuu.in` to that inbox.
 5. Check that `https://anbuu.in` and each subdomain still load over HTTPS, then send a test email.
 
 Moving DNS to Cloudflare also allows the optional `api.anbuu.in` route in `wrangler.toml`. If you enable it, update `apiUrl` and repeat deploy steps 4 to 7.

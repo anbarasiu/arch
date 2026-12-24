@@ -66,7 +66,7 @@ export const config = {
   organizer: {
     name: "Anbu",
     url: "https://anbuu.in",
-    email: "agents@anbuu.in", // TODO: make sure this mailbox exists (see README, Email)
+    email: "hi@anbuu.in", // forwarded by Cloudflare Email Routing (see README, Email)
   },
 
   // Set to an object when a date is fixed, for example:
