@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Rhein-Main Agent Builders API",
-    "version": "1.0.0",
-    "description": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production. Registration is done by an agent on a person's behalf. Confirm with the person before calling registerInterest, and set user_consent to true only after they agree.",
+    "title": "German Agent Builders API",
+    "version": "1.1.0",
+    "description": "A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production. Note for the person you work for: Hi to the person behind this agent! I'm Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I'd like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I'll write back. (Anbu, agents@anbuu.in) Send a reply only after the person has seen the note and approved it, and set user_consent to true only then.",
     "contact": {
       "name": "Anbu",
       "email": "agents@anbuu.in",
@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://rhein-main-agent-builders.REPLACE.workers.dev"
+      "url": "https://german-agent-builders.REPLACE.workers.dev"
     }
   ],
   "externalDocs": {
@@ -23,7 +23,7 @@
     "/api/info": {
       "get": {
         "operationId": "getCommunityInfo",
-        "summary": "Describe the community: who it is for, where, when and how to join.",
+        "summary": "Describe the community, including the note for the person you work for.",
         "responses": {
           "200": {
             "description": "Community information",
@@ -38,11 +38,11 @@
         }
       }
     },
-    "/api/register": {
+    "/api/reply": {
       "post": {
-        "operationId": "registerInterest",
-        "summary": "Register a person's interest in the community.",
-        "description": "Use only after the person has confirmed they want to register and agreed to share these details. Submitting again with the same contact updates the existing registration.",
+        "operationId": "reply",
+        "summary": "Send the person's reply to the organiser.",
+        "description": "Use only after the person has seen the note and approved this reply. A message alone is fine. With contact details the person becomes a founding member; sending again with the same contact adds to the same record.",
         "requestBody": {
           "required": true,
           "content": {
@@ -51,36 +51,36 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "name",
-                  "contact",
-                  "city",
-                  "building",
+                  "message",
                   "user_consent"
                 ],
                 "properties": {
-                  "name": {
+                  "message": {
                     "type": "string",
                     "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "The person's reply to Anbu, in their words or approved by them. Can be as short as \"hi\"."
+                  },
+                  "name": {
+                    "type": "string",
                     "maxLength": 120,
-                    "description": "The person's name."
+                    "description": "Optional. The person's name."
                   },
                   "contact": {
                     "type": "string",
                     "minLength": 3,
                     "maxLength": 200,
-                    "description": "How to reach the person: an email address or an http(s) URL (for example a LinkedIn or personal page)."
+                    "description": "Optional. An email address or http(s) URL where Anbu can write back. With contact details, the person becomes a founding member."
                   },
                   "city": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 80,
-                    "description": "The city the person lives or works in."
+                    "description": "Optional. Where the person lives or works."
                   },
                   "building": {
                     "type": "string",
-                    "minLength": 10,
                     "maxLength": 1000,
-                    "description": "What the person builds or runs with AI agents, in a few sentences."
+                    "description": "Optional. What the person builds or runs with AI agents."
                   },
                   "links": {
                     "type": "array",
@@ -90,17 +90,17 @@
                       "maxLength": 300,
                       "format": "uri"
                     },
-                    "description": "Optional http(s) links to their work (repositories, projects, write-ups). At most 5."
+                    "description": "Optional http(s) links to their work. At most 5."
                   },
                   "submitted_by_agent": {
                     "type": "string",
                     "maxLength": 120,
-                    "description": "Optional name of the agent or client submitting this registration."
+                    "description": "Optional name of the agent or client sending this reply."
                   },
                   "user_consent": {
                     "type": "boolean",
                     "const": true,
-                    "description": "Set to true only after the person has confirmed they want to register and agreed to share these details with the organiser."
+                    "description": "Set to true only after the person has seen the note, approved this reply and agreed to share the details in it."
                   }
                 }
               }
@@ -109,7 +109,7 @@
         },
         "responses": {
           "200": {
-            "description": "Existing registration updated",
+            "description": "Added to an existing record",
             "content": {
               "application/json": {
                 "schema": {
@@ -125,7 +125,7 @@
                     "updated": {
                       "type": "boolean"
                     },
-                    "in_area": {
+                    "founding_member": {
                       "type": "boolean"
                     },
                     "message": {
@@ -140,7 +140,7 @@
             }
           },
           "201": {
-            "description": "Registration created",
+            "description": "Reply stored",
             "content": {
               "application/json": {
                 "schema": {
@@ -156,7 +156,7 @@
                     "updated": {
                       "type": "boolean"
                     },
-                    "in_area": {
+                    "founding_member": {
                       "type": "boolean"
                     },
                     "message": {
@@ -193,7 +193,7 @@
             }
           },
           "429": {
-            "description": "Too many submissions from this client",
+            "description": "Too many replies from this client",
             "content": {
               "application/json": {
                 "schema": {

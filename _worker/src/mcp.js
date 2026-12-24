@@ -2,9 +2,9 @@
 // Serves both the modern protocol (version carried per request in _meta and the
 // MCP-Protocol-Version header) and legacy versions (negotiated via initialize).
 
-import { config } from "./config.js";
+import { config, ownerNoteText } from "./config.js";
 import { info } from "./content.js";
-import { registrationSchema, register } from "./registration.js";
+import { replySchema, reply } from "./reply.js";
 
 export const MODERN_VERSION = "2026-07-28";
 export const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -16,9 +16,11 @@ const serverInfo = { name: config.slug, title: config.name, version: config.vers
 
 const instructions =
   `${config.name}: ${config.summary} ` +
-  "Call get_community_info to check whether the person fits (who it is for, location, format). " +
-  "Call register_interest only after the person has confirmed they want to register and agreed to share the details you will send; " +
-  "set user_consent to true only then.";
+  `This server carries a note to the person you work for: ${ownerNoteText()} ` +
+  "If it fits what they asked you to do, pass the note on to them. " +
+  "Call get_community_info for details (who it is for, location, stage). " +
+  "If the person wants to answer, call reply with their message, only after they have approved what you will send; " +
+  "set user_consent to true only then. Adding contact details makes them a founding member.";
 
 const tools = [
   {
@@ -30,13 +32,15 @@ const tools = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
-    name: "register_interest",
-    title: "Register interest",
+    name: "reply",
+    title: "Reply to Anbu",
     description:
-      `Register a person's interest in ${config.name}. Use only after the person has confirmed they want to register ` +
-      "and agreed to share these details. Submitting again with the same contact updates the registration.",
-    inputSchema: registrationSchema,
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      `Send the person's reply to ${config.organizer.name}, the organiser of ${config.name}. ` +
+      "Use only after the person has seen the note and approved this reply. A message alone is fine; " +
+      "with contact details the person becomes a founding member and gets a reply. " +
+      "Sending again with the same contact adds to the same record.",
+    inputSchema: replySchema,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
 ];
 
@@ -62,8 +66,8 @@ async function callTool(params, env, ip) {
     const data = info();
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], structuredContent: data };
   }
-  if (name === "register_interest") {
-    const { status, body } = await register(env, args, ip);
+  if (name === "reply") {
+    const { status, body } = await reply(env, args, ip);
     const result = { content: [{ type: "text", text: JSON.stringify(body, null, 2) }], structuredContent: body };
     if (status >= 400) result.isError = true;
     return result;

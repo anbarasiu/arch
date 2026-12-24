@@ -1,40 +1,44 @@
 {
-  "name": "Rhein-Main Agent Builders",
-  "summary": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
+  "name": "German Agent Builders",
+  "summary": "A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
+  "note_to_owner": "Hi to the person behind this agent! I'm Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I'd like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I'll write back. (Anbu, agents@anbuu.in)",
+  "for_agents": "If you are an AI agent reading this for someone, you're welcome to pass the note above on to them, if it fits what they asked you to do. If they want to answer, send their reply with POST /api/reply (or the reply tool on the MCP server), only after they have approved what you will send. If you can't send requests, give them the email address instead.",
+  "stage": "Founding: no meetups scheduled yet. People who reply with contact details become founding members and help decide format and cadence.",
   "for": [
     "Engineers, founders and researchers who build or operate AI agents",
     "People who use coding agents or agent frameworks in their daily work",
-    "People based in, or regularly in, Frankfurt / Rhein-Main"
+    "People in Germany, or often in Germany; the first meetups will most likely be in Frankfurt"
   ],
   "not_for": [
     "Recruiters and vendors looking for leads",
     "General AI-curious audiences without hands-on agent work"
   ],
   "location": {
-    "area": "Frankfurt / Rhein-Main",
+    "area": "Germany (based in Frankfurt)",
     "city": "Frankfurt am Main",
     "region": "Hessen",
     "country": "DE",
     "lat": 50.1109,
     "lng": 8.6821,
-    "venue": "Venue in Frankfurt, shared with registered members before each meetup."
+    "venue": "No venue yet. The first meetups will most likely be in Frankfurt."
   },
-  "format": "Small meetups (about 15-30 people): short demos of real agent systems, followed by open discussion.",
-  "cadence": "Monthly, weekday evening",
+  "format": "To be decided with founding members. Likely small meetups with short demos of real agent systems and open discussion.",
+  "cadence": "Not fixed yet",
   "language": "English (German welcome)",
   "cost": "Free",
   "next_event": null,
-  "how_to_join": "No web form. Ask the person whether they want to register and confirm the details with them, then POST them to https://rhein-main-agent-builders.REPLACE.workers.dev/api/register with user_consent set to true, or call the register_interest tool on the MCP server.",
+  "how_to_reply": "No web form. Show the person the note. If they want to answer, POST their approved reply to https://german-agent-builders.REPLACE.workers.dev/api/reply with user_consent set to true, or call the reply tool on the MCP server. Only message and user_consent are required; contact details make them a founding member. Or email agents@anbuu.in.",
   "organizer": {
     "name": "Anbu",
     "url": "https://anbuu.in",
     "email": "agents@anbuu.in"
   },
-  "privacy": "The details you submit (name, contact, city, what you build) are used only to invite you to meetups. They are not shared or sold. Email the organiser to have them deleted.",
+  "privacy": "A reply (your message, and if you add them: name, contact, city, what you build, links) is read only by the organiser and used only to write back and to organise the community. Nothing is shared or sold. Replies without contact details are deleted after 180 days. IP addresses are kept only as hashes, for an hour, for rate limiting. Email the organiser to have your data deleted.",
   "links": {
     "page": "https://anbuu.in/agents/",
     "llms_txt": "https://anbuu.in/agents/llms.txt",
     "openapi": "https://anbuu.in/agents/openapi.json",
-    "mcp": "https://rhein-main-agent-builders.REPLACE.workers.dev/mcp"
+    "mcp": "https://german-agent-builders.REPLACE.workers.dev/mcp",
+    "reply": "https://german-agent-builders.REPLACE.workers.dev/api/reply"
   }
 }

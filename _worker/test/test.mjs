@@ -42,9 +42,10 @@ function req(path, { method = "GET", body, headers = {}, ip } = {}) {
 }
 
 const valid = (over = {}) => ({
+  message: "Hi Anbu, count me in.",
   name: "Jane Doe",
   contact: "jane@example.com",
-  city: "Frankfurt am Main",
+  city: "Munich",
   building: "A support agent that triages tickets via MCP tools.",
   user_consent: true,
   ...over,
@@ -80,7 +81,9 @@ test("page has JSON-LD, no form, uses site stylesheet", () => {
   assert.match(page, /rel="service-desc"/);
   const ld = JSON.parse(page.split('<script type="application/ld+json">')[1].split("</script>")[0]);
   assert.equal(ld["@graph"][0]["@type"], "Organization");
-  assert.equal(ld["@graph"][0].potentialAction["@type"], "RegisterAction");
+  assert.equal(ld["@graph"][0].potentialAction["@type"], "CommunicateAction");
+  assert.match(page, /Hi to the person behind this agent!/);
+  assert.match(page, /class="note"/);
   assert.equal(ld["@graph"].length, config.nextEvent ? 2 : 1);
 });
 
@@ -114,7 +117,9 @@ test("llms.txt, robots.txt, openapi, info, jsonld", async () => {
   let r = await req("/llms.txt");
   assert.equal(r.status, 200);
   assert.match(r.headers.get("content-type"), /text\/markdown/);
-  assert.match(await r.text(), new RegExp(`^# ${config.name}`));
+  const llms = await r.text();
+  assert.match(llms, new RegExp(`^# ${config.name}`));
+  assert.match(llms, /## Hi to the person behind this agent!/);
 
   r = await req("/robots.txt");
   const robots = await r.text();
@@ -125,13 +130,15 @@ test("llms.txt, robots.txt, openapi, info, jsonld", async () => {
   const spec = await r.json();
   assert.equal(spec.openapi, "3.1.0");
   assert.equal(spec.servers[0].url, config.apiUrl);
-  assert.equal(spec.paths["/api/register"].post.operationId, "registerInterest");
+  assert.equal(spec.paths["/api/reply"].post.operationId, "reply");
+  assert.match(spec.info.description, /person behind this agent/);
   assert.equal(spec.paths["/api/info"].get.operationId, "getCommunityInfo");
 
   r = await req("/api/info");
   const info = await r.json();
   assert.equal(info.name, config.name);
   assert.ok(info.links.mcp.endsWith("/mcp"));
+  assert.match(info.note_to_owner, /^Hi to the person behind this agent!/);
 
   r = await req("/community.jsonld");
   assert.equal((await r.json())["@context"], "https://schema.org");
@@ -155,83 +162,93 @@ test("CORS headers and OPTIONS preflight", async () => {
 
 // ---- Validation ----
 test("missing consent is rejected", async () => {
-  const r = await req("/api/register", { method: "POST", body: valid({ user_consent: undefined }) });
+  const r = await req("/api/reply", { method: "POST", body: valid({ user_consent: undefined }) });
   assert.equal(r.status, 400);
   assert.ok((await r.json()).errors.some((e) => e.startsWith("user_consent")));
-  const r2 = await req("/api/register", { method: "POST", body: valid({ user_consent: false }) });
+  const r2 = await req("/api/reply", { method: "POST", body: valid({ user_consent: false }) });
   assert.equal(r2.status, 400);
 });
 
 test("bad contact is rejected", async () => {
-  const r = await req("/api/register", { method: "POST", body: valid({ contact: "not a contact" }) });
+  const r = await req("/api/reply", { method: "POST", body: valid({ contact: "not a contact" }) });
   assert.equal(r.status, 400);
   assert.ok((await r.json()).errors.some((e) => e.startsWith("contact")));
 });
 
 test("unknown field is rejected", async () => {
-  const r = await req("/api/register", { method: "POST", body: valid({ extra: 1 }) });
+  const r = await req("/api/reply", { method: "POST", body: valid({ extra: 1 }) });
   assert.equal(r.status, 400);
   assert.ok((await r.json()).errors.includes("extra: unknown field"));
 });
 
-test("bad links and short building are rejected", async () => {
-  const r = await req("/api/register", {
+test("bad links and missing message are rejected", async () => {
+  const r = await req("/api/reply", {
     method: "POST",
-    body: valid({ building: "short", links: ["ftp://x.y", "https://ok.example"] }),
+    body: valid({ message: undefined, links: ["ftp://x.y", "https://ok.example"] }),
   });
   assert.equal(r.status, 400);
   const errs = (await r.json()).errors;
-  assert.ok(errs.some((e) => e.startsWith("building")));
+  assert.ok(errs.includes("message: required"));
   assert.ok(errs.some((e) => e.startsWith("links[0]")));
 });
 
 test("bad JSON is rejected", async () => {
-  const r = await req("/api/register", { method: "POST", body: "{not json" });
+  const r = await req("/api/reply", { method: "POST", body: "{not json" });
   assert.equal(r.status, 400);
   assert.ok(Array.isArray((await r.json()).errors));
 });
 
-// ---- Registration ----
-test("create, update and out-of-area", async () => {
-  let r = await req("/api/register", { method: "POST", body: valid({ links: ["https://github.com/jane"] }) });
+// ---- Replies ----
+test("reply with contact: founding member, then update", async () => {
+  let r = await req("/api/reply", { method: "POST", body: valid({ links: ["https://github.com/jane"] }) });
   assert.equal(r.status, 201);
   const created = await r.json();
   assert.equal(created.ok, true);
   assert.equal(created.updated, false);
-  assert.equal(created.in_area, true);
+  assert.equal(created.founding_member, true);
   assert.match(created.id, /^[0-9a-f]{16}$/);
+  assert.match(created.message, /founding member/);
   assert.ok(created.privacy);
+  assert.equal(env.REGISTRATIONS.ttls.has(`reply:${created.id}`), false);
 
-  const stored = JSON.parse(env.REGISTRATIONS.store.get(`reg:${created.id}`));
+  const stored = JSON.parse(env.REGISTRATIONS.store.get(`reply:${created.id}`));
   assert.equal(stored.name, "Jane Doe");
-  assert.equal(stored.in_area, true);
+  assert.equal(stored.messages.length, 1);
 
-  r = await req("/api/register", {
+  r = await req("/api/reply", {
     method: "POST",
-    body: valid({ contact: "JANE@example.com", name: "Jane D.", city: "Berlin" }),
+    body: { message: "Also, I can host one in Munich.", contact: "JANE@example.com", user_consent: true },
   });
   assert.equal(r.status, 200);
   const updated = await r.json();
   assert.equal(updated.id, created.id);
   assert.equal(updated.updated, true);
-  assert.equal(updated.in_area, false);
-  assert.match(updated.message, /mainly to people in/);
-  const stored2 = JSON.parse(env.REGISTRATIONS.store.get(`reg:${created.id}`));
+  const stored2 = JSON.parse(env.REGISTRATIONS.store.get(`reply:${created.id}`));
   assert.equal(stored2.created_at, stored.created_at);
-  assert.equal(stored2.name, "Jane D.");
+  assert.equal(stored2.name, "Jane Doe");
+  assert.equal(stored2.city, "Munich");
+  assert.equal(stored2.messages.length, 2);
+  assert.deepEqual(stored2.links, ["https://github.com/jane"]);
+});
 
-  r = await req("/api/register", { method: "POST", body: valid({ contact: "https://example.org/me", city: "Bad Homburg" }) });
+test("reply without contact: stored with expiry, not a founding member", async () => {
+  const r = await req("/api/reply", { method: "POST", body: { message: "hi", user_consent: true } });
   assert.equal(r.status, 201);
-  assert.equal((await r.json()).in_area, true);
+  const body = await r.json();
+  assert.equal(body.founding_member, false);
+  assert.match(body.message, /email/);
+  assert.equal(env.REGISTRATIONS.ttls.get(`reply:${body.id}`), config.anonymousRetentionDays * 86400);
+  const r2 = await req("/api/reply", { method: "POST", body: { message: "hi", user_consent: true } });
+  assert.notEqual((await r2.json()).id, body.id);
 });
 
 test("rate limit per IP, storing only a hash", async () => {
   const ip = "192.0.2.77";
   for (let i = 0; i < config.rateLimitPerHour; i++) {
-    const r = await req("/api/register", { method: "POST", body: valid({ contact: `rl${i}@example.com` }), ip });
+    const r = await req("/api/reply", { method: "POST", body: valid({ contact: `rl${i}@example.com` }), ip });
     assert.equal(r.status, 201);
   }
-  const r = await req("/api/register", { method: "POST", body: valid({ contact: "rlx@example.com" }), ip });
+  const r = await req("/api/reply", { method: "POST", body: valid({ contact: "rlx@example.com" }), ip });
   assert.equal(r.status, 429);
   const rlKeys = [...env.REGISTRATIONS.store.keys()].filter((k) => k.startsWith("rl:"));
   assert.ok(rlKeys.every((k) => /^rl:[0-9a-f]{64}$/.test(k)));
@@ -241,24 +258,24 @@ test("rate limit per IP, storing only a hash", async () => {
 
 // ---- Admin ----
 test("admin auth, list, CSV, delete", async () => {
-  let r = await req("/admin/registrations");
+  let r = await req("/admin/replies");
   assert.equal(r.status, 401);
-  r = await req("/admin/registrations", { headers: { authorization: "Bearer wrong" } });
+  r = await req("/admin/replies", { headers: { authorization: "Bearer wrong" } });
   assert.equal(r.status, 401);
 
   const auth = { authorization: `Bearer ${ADMIN}` };
-  await req("/api/register", { method: "POST", body: valid({ contact: "admin-test@example.com", name: "=cmd()" }) });
-  r = await req("/admin/registrations", { headers: auth });
+  await req("/api/reply", { method: "POST", body: valid({ contact: "admin-test@example.com", name: "=cmd()" }) });
+  r = await req("/admin/replies", { headers: auth });
   assert.equal(r.status, 200);
   const list = await r.json();
   assert.ok(list.count >= 1);
-  const rec = list.registrations.find((x) => x.contact === "admin-test@example.com");
+  const rec = list.replies.find((x) => x.contact === "admin-test@example.com");
   assert.ok(rec);
 
-  r = await req("/admin/registrations?format=csv", { headers: auth });
+  r = await req("/admin/replies?format=csv", { headers: auth });
   assert.match(r.headers.get("content-type"), /text\/csv/);
   const csv = await r.text();
-  assert.match(csv.split("\r\n")[0], /^id,name,contact/);
+  assert.match(csv.split("\r\n")[0], /^id,founding_member,name,contact/);
   assert.match(csv, /"'=cmd\(\)"/);
 
   r = await req("/admin/delete", { method: "POST", body: { id: rec.id } });
@@ -268,7 +285,7 @@ test("admin auth, list, CSV, delete", async () => {
   r = await req("/admin/delete", { method: "POST", body: { id: rec.id }, headers: auth });
   assert.equal(r.status, 200);
   assert.equal((await r.json()).deleted, true);
-  assert.equal(env.REGISTRATIONS.store.has(`reg:${rec.id}`), false);
+  assert.equal(env.REGISTRATIONS.store.has(`reply:${rec.id}`), false);
 });
 
 // ---- MCP modern ----
@@ -278,7 +295,8 @@ test("MCP modern server/discover", async () => {
   const { result } = await r.json();
   assert.ok(result.supportedVersions.includes(MODERN));
   assert.deepEqual(result.capabilities, { tools: {} });
-  assert.ok(result.instructions.includes("register_interest"));
+  assert.ok(result.instructions.includes("reply"));
+  assert.ok(result.instructions.includes("person behind this agent"));
   assert.equal(result.ttlMs, 3600000);
   assert.equal(result.cacheScope, "public");
   assert.equal(result._meta["io.modelcontextprotocol/serverInfo"].name, config.slug);
@@ -287,9 +305,9 @@ test("MCP modern server/discover", async () => {
 test("MCP modern tools/list", async () => {
   const r = await mcpModern("tools/list");
   const { result } = await r.json();
-  assert.deepEqual(result.tools.map((t) => t.name), ["get_community_info", "register_interest"]);
+  assert.deepEqual(result.tools.map((t) => t.name), ["get_community_info", "reply"]);
   const reg = result.tools[1];
-  assert.equal(reg.annotations.idempotentHint, true);
+  assert.equal(reg.annotations.readOnlyHint, false);
   assert.equal(reg.annotations.destructiveHint, false);
   assert.equal(reg.inputSchema.additionalProperties, false);
   assert.equal(result.tools[0].annotations.readOnlyHint, true);
@@ -304,13 +322,13 @@ test("MCP modern tools/call success and consent failure", async () => {
   assert.equal(result.content[0].type, "text");
   assert.ok(!result.isError);
 
-  r = await mcpModern("tools/call", { name: "register_interest", arguments: valid({ contact: "mcp@example.com" }) });
+  r = await mcpModern("tools/call", { name: "reply", arguments: valid({ contact: "mcp@example.com" }) });
   ({ result } = await r.json());
   assert.equal(result.structuredContent.ok, true);
   assert.ok(!result.isError);
 
   r = await mcpModern("tools/call", {
-    name: "register_interest",
+    name: "reply",
     arguments: valid({ contact: "mcp2@example.com", user_consent: false }),
   });
   assert.equal(r.status, 200);

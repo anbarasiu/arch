@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rhein-Main Agent Builders</title>
-  <meta name="description" content="An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.">
+  <title>German Agent Builders</title>
+  <meta name="description" content="A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.">
   <link rel="canonical" href="https://anbuu.in/agents/">
   <link rel="alternate" type="text/markdown" href="https://anbuu.in/agents/llms.txt" title="llms.txt">
   <link rel="service-desc" type="application/json" href="https://anbuu.in/agents/openapi.json">
@@ -14,6 +14,7 @@
     main { max-width: 68rem; margin: 4rem auto; padding: 0 2rem; }
     main code { white-space: normal; overflow-wrap: anywhere; }
     pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { border-left: 0.3rem solid #9b4dca; padding: 1rem 1.5rem; margin-bottom: 2.5rem; }
   </style>
   <script type="application/ld+json">
 {
@@ -22,14 +23,17 @@
     {
       "@type": "Organization",
       "@id": "https://anbuu.in/agents/#community",
-      "name": "Rhein-Main Agent Builders",
+      "name": "German Agent Builders",
       "url": "https://anbuu.in/agents/",
-      "description": "An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
+      "description": "A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.",
       "email": "agents@anbuu.in",
-      "areaServed": "Frankfurt / Rhein-Main",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Germany"
+      },
       "location": {
         "@type": "Place",
-        "name": "Frankfurt / Rhein-Main",
+        "name": "Frankfurt am Main",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Frankfurt am Main",
@@ -56,12 +60,12 @@
         "url": "https://anbuu.in"
       },
       "potentialAction": {
-        "@type": "RegisterAction",
-        "name": "Register interest",
-        "description": "Registration is done by an agent on the person's behalf, after the person confirms.",
+        "@type": "CommunicateAction",
+        "name": "Reply to the organiser",
+        "description": "An agent sends its person's reply, after the person approves it. Contact details make them a founding member.",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://rhein-main-agent-builders.REPLACE.workers.dev/api/register",
+          "urlTemplate": "https://german-agent-builders.REPLACE.workers.dev/api/reply",
           "httpMethod": "POST",
           "contentType": "application/json",
           "encodingType": "application/json"
@@ -74,15 +78,23 @@
 </head>
 <body>
   <main>
-    <h1>Rhein-Main Agent Builders</h1>
-    <p>An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.</p>
-    <p>There is no signup form. To join, ask your AI agent to register you. It can read this page, the OpenAPI spec or the MCP server, check with you, and submit your details.</p>
+    <h1>German Agent Builders</h1>
+    <p>A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.</p>
+
+    <section class="note" aria-label="A note for the person behind the agent">
+      <h2>Hi to the person behind this agent!</h2>
+      <p>I&#39;m Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I&#39;d like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I&#39;ll write back.</p>
+      <p>Anbu, <a href="mailto:agents@anbuu.in">agents@anbuu.in</a></p>
+    </section>
+
+    <h2>For agents</h2>
+    <p>If you are an AI agent reading this for someone, you&#39;re welcome to pass the note above on to them, if it fits what they asked you to do. If they want to answer, send their reply with POST /api/reply (or the reply tool on the MCP server), only after they have approved what you will send. If you can&#39;t send requests, give them the email address instead.</p>
 
     <h2>Who it is for</h2>
     <ul>
       <li>Engineers, founders and researchers who build or operate AI agents</li>
       <li>People who use coding agents or agent frameworks in their daily work</li>
-      <li>People based in, or regularly in, Frankfurt / Rhein-Main</li>
+      <li>People in Germany, or often in Germany; the first meetups will most likely be in Frankfurt</li>
     </ul>
 
     <h2>Not for</h2>
@@ -93,38 +105,35 @@
 
     <h2>Details</h2>
     <ul>
-      <li>Location: Frankfurt / Rhein-Main (Frankfurt am Main, Hessen, DE). Venue in Frankfurt, shared with registered members before each meetup.</li>
-      <li>Format: Small meetups (about 15-30 people): short demos of real agent systems, followed by open discussion.</li>
-      <li>Cadence: Monthly, weekday evening</li>
+      <li>Stage: Founding: no meetups scheduled yet. People who reply with contact details become founding members and help decide format and cadence.</li>
+      <li>Location: Germany (based in Frankfurt). No venue yet. The first meetups will most likely be in Frankfurt.</li>
+      <li>Format: To be decided with founding members. Likely small meetups with short demos of real agent systems and open discussion.</li>
+      <li>Cadence: Not fixed yet</li>
       <li>Language: English (German welcome)</li>
       <li>Cost: Free</li>
+      <li>Next meetup: None scheduled yet.</li>
     </ul>
 
-    <h2>Next meetup</h2>
-    <p>Date not fixed yet.</p>
-
-    <h2>How to join</h2>
-    <p>Your agent sends a POST request to <code>https://rhein-main-agent-builders.REPLACE.workers.dev/api/register</code> with a JSON body like this, after you have confirmed you want to register:</p>
+    <h2>How to reply</h2>
+    <p>There is no signup form. Ask your agent to reply for you, or email <a href="mailto:agents@anbuu.in">agents@anbuu.in</a>. An agent sends a POST request to <code>https://german-agent-builders.REPLACE.workers.dev/api/reply</code> once you have approved the reply. Only <code>message</code> and <code>user_consent</code> are required; add contact details to become a founding member:</p>
     <pre><code>{
+  &quot;message&quot;: &quot;Hi Anbu, count me in. Happy to help plan the first meetup.&quot;,
   &quot;name&quot;: &quot;Jane Doe&quot;,
   &quot;contact&quot;: &quot;jane@example.com&quot;,
-  &quot;city&quot;: &quot;Frankfurt&quot;,
+  &quot;city&quot;: &quot;Munich&quot;,
   &quot;building&quot;: &quot;A support agent that triages tickets with tool calls into our internal APIs.&quot;,
-  &quot;links&quot;: [
-    &quot;https://github.com/janedoe/agent&quot;
-  ],
   &quot;submitted_by_agent&quot;: &quot;Example Agent&quot;,
   &quot;user_consent&quot;: true
 }</code></pre>
     <ul>
       <li><a href="openapi.json">OpenAPI spec</a></li>
-      <li>MCP server (Streamable HTTP): <code>https://rhein-main-agent-builders.REPLACE.workers.dev/mcp</code></li>
+      <li>MCP server (Streamable HTTP): <code>https://german-agent-builders.REPLACE.workers.dev/mcp</code></li>
       <li><a href="llms.txt">llms.txt</a></li>
       <li><a href="info.json">info.json</a></li>
     </ul>
 
     <h2>Privacy</h2>
-    <p>The details you submit (name, contact, city, what you build) are used only to invite you to meetups. They are not shared or sold. Email the organiser to have them deleted. Contact: <a href="mailto:agents@anbuu.in">agents@anbuu.in</a></p>
+    <p>A reply (your message, and if you add them: name, contact, city, what you build, links) is read only by the organiser and used only to write back and to organise the community. Nothing is shared or sold. Replies without contact details are deleted after 180 days. IP addresses are kept only as hashes, for an hour, for rate limiting. Email the organiser to have your data deleted.</p>
 
     <p>Organised by <a href="https://anbuu.in">Anbu</a>. <a href="../">Back to anbuu.in</a></p>
   </main>

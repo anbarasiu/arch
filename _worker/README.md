@@ -1,14 +1,25 @@
-# Rhein-Main Agent Builders: Worker
+# German Agent Builders: Worker
 
-This is the server side of the community at https://anbuu.in/agents/. The main site is a static GitHub Pages site, so registration, the MCP server and admin run as a Cloudflare Worker. Jekyll ignores this directory because of the leading underscore, so neither the source nor `node_modules` is published with the site.
+This is the server side of the community at https://anbuu.in/agents/. The main site is a static GitHub Pages site, so replies, the MCP server and admin run as a Cloudflare Worker. Jekyll ignores this directory because of the leading underscore, so neither the source nor `node_modules` is published with the site.
 
-All public text comes from `src/config.js`. That covers the static page, llms.txt, JSON-LD, the OpenAPI spec, info.json and the MCP descriptions. To change the text, edit the config, run `npm run build:site` and commit the regenerated `../agents/` files.
+All public text comes from `src/config.js`. That covers the static page, llms.txt, JSON-LD, the OpenAPI spec, info.json and the MCP texts. To change the text, edit the config, run `npm run build:site` and commit the regenerated `../agents/` files.
+
+## Design
+
+The community has no meetup yet, so the page doesn't ask people to sign up for one. It carries a short, signed note addressed to the person an agent works for. The agent is a messenger:
+
+1. The agent reads the page, llms.txt, info.json, the OpenAPI spec or the MCP server. Each one shows the note.
+2. The page asks agents, visibly and politely, to pass the note on if it fits what their person asked them to do. Nothing is hidden and nothing is phrased as an instruction override.
+3. If the person wants to answer, the agent sends their reply (`POST /api/reply` or the MCP `reply` tool), and only after the person has approved it (`user_consent: true`). A message alone is fine. Adding contact details makes the person a founding member.
+4. Agents that can't send requests can still pass along the email address in the note.
+
+A reply shows that someone followed the instructions. It does not prove an agent sent it, and nothing here claims otherwise.
 
 ## Layout
 
-- `src/config.js`: community details, URLs, the in-area city list and the rate limit.
+- `src/config.js`: community details, the note, URLs and limits.
 - `src/content.js`: generators for the HTML page, llms.txt, JSON-LD, OpenAPI, info and robots.txt.
-- `src/registration.js`: the registration schema, validation, KV storage and listing.
+- `src/reply.js`: the reply schema, validation, KV storage and listing.
 - `src/mcp.js`: a stateless Streamable HTTP MCP endpoint that returns JSON only and keeps no sessions.
 - `src/index.js`: the Worker router and CORS.
 - `scripts/build-static.mjs`: writes `../agents/{index.html,llms.txt,openapi.json,info.json}`.
@@ -20,14 +31,21 @@ All public text comes from `src/config.js`. That covers the static page, llms.tx
 | --- | --- | --- |
 | GET | `/` | 302 to `siteUrl/` |
 | GET | `/llms.txt`, `/robots.txt`, `/openapi.json`, `/api/info`, `/community.jsonld` | Generated from config |
-| POST | `/api/register` | JSON body per the schema. 201 on create, 200 on update (same contact), 400 with `errors`, 429 when rate limited |
+| POST | `/api/reply` | JSON body per the schema. 201 when stored, 200 when added to an existing record (same contact), 400 with `errors`, 429 when rate limited |
 | POST | `/mcp` | MCP. GET returns 405 |
-| GET | `/admin/registrations` | `Authorization: Bearer $ADMIN_TOKEN`. Add `?format=csv` for CSV |
+| GET | `/admin/replies` | `Authorization: Bearer $ADMIN_TOKEN`. Add `?format=csv` for CSV |
 | POST | `/admin/delete` | Same auth. Body `{"id": "<16 hex chars>"}` |
 
 Every response sends `Access-Control-Allow-Origin: *`, and OPTIONS returns 204. Any other path returns a 404 JSON response that points to `/llms.txt`.
 
-Registrations are stored in KV under `reg:<first 16 hex chars of sha256(lowercased contact)>`, so submitting again with the same contact updates the record. Each record has an `in_area` flag, set when the city contains one of the `area.nearby` names. Rate limiting allows `rateLimitPerHour` submissions per client IP per hour. The counters are stored under `rl:<sha256(ip)>` with a one-hour TTL, so raw IPs are never stored.
+### Storage
+
+All data lives in the `REGISTRATIONS` KV namespace:
+
+- `reply:<id>`: one record per person or message.
+  - With contact details, the id is the first 16 hex chars of `sha256(lowercased contact)`. Later replies with the same contact are added to the record's `messages` (the last 20 are kept), and the record doesn't expire.
+  - Without contact details, the id is random and the record expires after `anonymousRetentionDays` (180).
+- `rl:<sha256(ip)>`: the rate-limit counter, `rateLimitPerHour` replies per IP per hour, with a one-hour TTL. Raw IPs are never stored.
 
 ### MCP
 
@@ -36,7 +54,7 @@ The endpoint supports two protocol eras:
 - **Modern (`2026-07-28`):** each request carries its version in `params._meta["io.modelcontextprotocol/protocolVersion"]` and in the `MCP-Protocol-Version` header. If the two differ, or the header is sent without the `_meta` field, the server returns 400 with code -32020. An unsupported version returns 400 with code -32022 and `data: {supported, requested}`. Results include `_meta["io.modelcontextprotocol/serverInfo"]`. `server/discover` and `tools/list` add `ttlMs` and `cacheScope`. An unknown method returns HTTP 404 with -32601.
 - **Legacy (`2025-11-25`, `2025-06-18`, `2025-03-26`):** `initialize` echoes a supported requested version and otherwise answers with `2025-11-25`. An unknown method returns HTTP 200 with -32601.
 
-Notifications get a 202 response with an empty body. The server has two tools: `get_community_info` (read-only) and `register_interest` (its input schema is the registration schema). A failed registration comes back as a tool result with `isError: true`.
+Notifications get a 202 response with an empty body. The server has two tools: `get_community_info` (read-only, includes the note) and `reply` (its input schema is the reply schema). The server instructions include the note itself. A failed reply comes back as a tool result with `isError: true`.
 
 ## Development
 
@@ -58,11 +76,28 @@ npx wrangler deploy --dry-run              # bundle check
 6. `npm run build:site` to regenerate `../agents/`
 7. Commit and push the site
 
-If anbuu.in DNS moves to Cloudflare, uncomment the `routes` block in `wrangler.toml` to serve the API from `api.anbuu.in`, update `apiUrl`, and repeat steps 4 to 7.
+## Email (agents@anbuu.in)
+
+The note gives `agents@anbuu.in` as the contact address. anbuu.in is registered at GoDaddy and has no email set up, so that address doesn't work yet. Cloudflare Email Routing can forward it to an existing inbox for free, but Cloudflare must run the domain's DNS to do that. GoDaddy stays the registrar; only the nameservers change.
+
+1. Add `anbuu.in` to a Cloudflare account on the free plan. Cloudflare scans the existing records.
+2. Before changing anything at GoDaddy, check that the scanned records match the ones GoDaddy has now. For GitHub Pages that usually means:
+   - the apex `A` records `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153` (plus `AAAA` records, if set)
+   - a `CNAME` for each project subdomain (`lit`, `fluid`, `gush`, `fable`, `fern`) and for `www`
+   - any `TXT` records, such as the GitHub Pages domain verification
+   
+   Set every record to "DNS only" (grey cloud). GitHub Pages issues its own certificates and works best without the proxy.
+3. At GoDaddy, change the nameservers to the two that Cloudflare assigns. Propagation can take up to a day. Leave DNSSEC off at GoDaddy until the move is finished.
+4. In Cloudflare, go to Email, then Email Routing. Enable it (Cloudflare adds the MX and SPF records), verify the destination inbox, and add a rule that forwards `agents@anbuu.in`, and `hi@anbuu.in` if wanted, to that inbox.
+5. Check that `https://anbuu.in` and each subdomain still load over HTTPS, then send a test email.
+
+Moving DNS to Cloudflare also allows the optional `api.anbuu.in` route in `wrangler.toml`. If you enable it, update `apiUrl` and repeat deploy steps 4 to 7.
+
+If you'd rather not move DNS, keep GoDaddy's nameservers and set up a forwarding service there instead, such as GoDaddy's own email forwarding or another forwarder. That service tells you which MX and TXT records to add.
 
 ## Discoverability
 
 - The landing page does not link to `/agents/`. Agents find it through `https://anbuu.in/llms.txt` (which the landing page advertises with `<link rel="alternate" type="text/markdown">`), `sitemap.xml`, the JSON-LD on `/agents/`, and the `service-desc` link to the OpenAPI spec.
 - Submit `https://anbuu.in/sitemap.xml` in Bing Webmaster Tools and Google Search Console, and request indexing of `https://anbuu.in/agents/`.
-- Optionally, list the MCP endpoint in MCP server registries once it is deployed.
+- With Workers Logs enabled (`[observability] enabled = true` in `wrangler.toml`), Cloudflare shows each request's path. That's enough to compare how often discovery files are read with how often replies come in, without storing anything per request.
 - The page, llms.txt and API serve the same content to every client. There is no hidden text and no user-agent-specific output.

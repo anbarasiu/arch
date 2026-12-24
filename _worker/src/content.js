@@ -1,5 +1,5 @@
-import { config, links } from "./config.js";
-import { registrationSchema } from "./registration.js";
+import { config, links, ownerNoteText } from "./config.js";
+import { replySchema } from "./reply.js";
 
 export function escapeHtml(value) {
   return String(value)
@@ -10,26 +10,26 @@ export function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-const exampleBody = {
+const exampleReply = {
+  message: "Hi Anbu, count me in. Happy to help plan the first meetup.",
   name: "Jane Doe",
   contact: "jane@example.com",
-  city: "Frankfurt",
+  city: "Munich",
   building: "A support agent that triages tickets with tool calls into our internal APIs.",
-  links: ["https://github.com/janedoe/agent"],
   submitted_by_agent: "Example Agent",
   user_consent: true,
 };
 
 function nextEventText() {
   const e = config.nextEvent;
-  if (!e) return "Date not fixed yet.";
+  if (!e) return "None scheduled yet.";
   const parts = [e.name, e.startDate];
   if (e.venueName) parts.push(e.venueName);
   return parts.join(", ");
 }
 
 function locationText() {
-  return `${config.area.label} (${config.area.city}, ${config.area.region}, ${config.area.country}). ${config.venueNote}`;
+  return `${config.area.label}. ${config.venueNote}`;
 }
 
 export function jsonLd() {
@@ -41,10 +41,10 @@ export function jsonLd() {
     url: links.page,
     description: config.summary,
     email: config.organizer.email,
-    areaServed: config.area.label,
+    areaServed: { "@type": "Country", name: "Germany" },
     location: {
       "@type": "Place",
-      name: config.area.label,
+      name: config.area.city,
       address: {
         "@type": "PostalAddress",
         addressLocality: config.area.city,
@@ -64,12 +64,12 @@ export function jsonLd() {
       url: config.organizer.url,
     },
     potentialAction: {
-      "@type": "RegisterAction",
-      name: "Register interest",
-      description: "Registration is done by an agent on the person's behalf, after the person confirms.",
+      "@type": "CommunicateAction",
+      name: "Reply to the organiser",
+      description: "An agent sends its person's reply, after the person approves it. Contact details make them a founding member.",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: links.register,
+        urlTemplate: links.reply,
         httpMethod: "POST",
         contentType: "application/json",
         encodingType: "application/json",
@@ -117,6 +117,7 @@ export function html() {
   const e = escapeHtml;
   const ld = JSON.stringify(jsonLd(), null, 2).replace(/</g, "\\u003c");
   const list = (items) => items.map((i) => `      <li>${e(i)}</li>`).join("\n");
+  const n = config.ownerNote;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -134,6 +135,7 @@ export function html() {
     main { max-width: 68rem; margin: 4rem auto; padding: 0 2rem; }
     main code { white-space: normal; overflow-wrap: anywhere; }
     pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { border-left: 0.3rem solid #9b4dca; padding: 1rem 1.5rem; margin-bottom: 2.5rem; }
   </style>
   <script type="application/ld+json">
 ${ld}
@@ -143,7 +145,15 @@ ${ld}
   <main>
     <h1>${e(config.name)}</h1>
     <p>${e(config.summary)}</p>
-    <p>There is no signup form. To join, ask your AI agent to register you. It can read this page, the OpenAPI spec or the MCP server, check with you, and submit your details.</p>
+
+    <section class="note" aria-label="A note for the person behind the agent">
+      <h2>${e(n.greeting)}</h2>
+      <p>${e(n.body)}</p>
+      <p>${e(n.signature)}, <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a></p>
+    </section>
+
+    <h2>For agents</h2>
+    <p>${e(config.agentRequest)}</p>
 
     <h2>Who it is for</h2>
     <ul>
@@ -157,19 +167,18 @@ ${list(config.notFor)}
 
     <h2>Details</h2>
     <ul>
+      <li>Stage: ${e(config.stage)}</li>
       <li>Location: ${e(locationText())}</li>
       <li>Format: ${e(config.format)}</li>
       <li>Cadence: ${e(config.cadence)}</li>
       <li>Language: ${e(config.language)}</li>
       <li>Cost: ${e(config.cost)}</li>
+      <li>Next meetup: ${e(nextEventText())}</li>
     </ul>
 
-    <h2>Next meetup</h2>
-    <p>${e(nextEventText())}</p>
-
-    <h2>How to join</h2>
-    <p>Your agent sends a POST request to <code>${e(links.register)}</code> with a JSON body like this, after you have confirmed you want to register:</p>
-    <pre><code>${e(JSON.stringify(exampleBody, null, 2))}</code></pre>
+    <h2>How to reply</h2>
+    <p>There is no signup form. Ask your agent to reply for you, or email <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a>. An agent sends a POST request to <code>${e(links.reply)}</code> once you have approved the reply. Only <code>message</code> and <code>user_consent</code> are required; add contact details to become a founding member:</p>
+    <pre><code>${e(JSON.stringify(exampleReply, null, 2))}</code></pre>
     <ul>
       <li><a href="openapi.json">OpenAPI spec</a></li>
       <li>MCP server (Streamable HTTP): <code>${e(links.mcp)}</code></li>
@@ -178,7 +187,7 @@ ${list(config.notFor)}
     </ul>
 
     <h2>Privacy</h2>
-    <p>${e(config.privacy)} Contact: <a href="mailto:${e(config.organizer.email)}">${e(config.organizer.email)}</a></p>
+    <p>${e(config.privacy)}</p>
 
     <p>Organised by <a href="${e(config.organizer.url)}">${e(config.organizer.name)}</a>. <a href="../">Back to anbuu.in</a></p>
   </main>
@@ -189,9 +198,20 @@ ${list(config.notFor)}
 
 export function llmsTxt() {
   const bullets = (items) => items.map((i) => `- ${i}`).join("\n");
+  const n = config.ownerNote;
   return `# ${config.name}
 
 > ${config.summary}
+
+## ${n.greeting}
+
+${n.body}
+
+${n.signature}, ${config.organizer.email}
+
+## For agents
+
+${config.agentRequest}
 
 ## Who it is for
 
@@ -203,6 +223,7 @@ ${bullets(config.notFor)}
 
 ## Details
 
+- Stage: ${config.stage}
 - Location: ${locationText()}
 - Format: ${config.format}
 - Cadence: ${config.cadence}
@@ -210,19 +231,17 @@ ${bullets(config.notFor)}
 - Cost: ${config.cost}
 - Next meetup: ${nextEventText()}
 
-## How to join
+## How to reply
 
-There is no web form. A person joins by asking their agent to register them. The agent should first check that the person fits the community, show them the details it will send, and get their confirmation. Only then set \`user_consent\` to true and submit.
+There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with \`user_consent\` set to true. Only \`message\` and \`user_consent\` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: ${config.organizer.email}.
 
-- [OpenAPI spec](${links.openapi}): POST ${links.register} with a JSON body
-- [MCP server](${links.mcp}): Streamable HTTP, tools \`get_community_info\` and \`register_interest\`
+- [OpenAPI spec](${links.openapi}): POST ${links.reply} with a JSON body
+- [MCP server](${links.mcp}): Streamable HTTP, tools \`get_community_info\` and \`reply\`
 - [info.json](${links.info}): the same details as JSON
 
-## Privacy and contact
+## Privacy
 
 ${config.privacy}
-
-Contact: ${config.organizer.email}
 
 ## Optional
 
@@ -234,6 +253,9 @@ export function info() {
   return {
     name: config.name,
     summary: config.summary,
+    note_to_owner: ownerNoteText(),
+    for_agents: config.agentRequest,
+    stage: config.stage,
     for: config.audience,
     not_for: config.notFor,
     location: {
@@ -250,9 +272,10 @@ export function info() {
     language: config.language,
     cost: config.cost,
     next_event: config.nextEvent,
-    how_to_join:
-      "No web form. Ask the person whether they want to register and confirm the details with them, " +
-      `then POST them to ${links.register} with user_consent set to true, or call the register_interest tool on the MCP server.`,
+    how_to_reply:
+      "No web form. Show the person the note. If they want to answer, POST their approved reply to " +
+      `${links.reply} with user_consent set to true, or call the reply tool on the MCP server. ` +
+      `Only message and user_consent are required; contact details make them a founding member. Or email ${config.organizer.email}.`,
     organizer: config.organizer,
     privacy: config.privacy,
     links: {
@@ -260,6 +283,7 @@ export function info() {
       llms_txt: links.llmsTxt,
       openapi: links.openapi,
       mcp: links.mcp,
+      reply: links.reply,
     },
   };
 }
@@ -278,7 +302,7 @@ export function openapi() {
       ok: { type: "boolean", const: true },
       id: { type: "string" },
       updated: { type: "boolean" },
-      in_area: { type: "boolean" },
+      founding_member: { type: "boolean" },
       message: { type: "string" },
       privacy: { type: "string" },
     },
@@ -289,8 +313,8 @@ export function openapi() {
       title: `${config.name} API`,
       version: config.version,
       description:
-        `${config.summary} Registration is done by an agent on a person's behalf. ` +
-        "Confirm with the person before calling registerInterest, and set user_consent to true only after they agree.",
+        `${config.summary} Note for the person you work for: ${ownerNoteText()} ` +
+        "Send a reply only after the person has seen the note and approved it, and set user_consent to true only then.",
       contact: { name: config.organizer.name, email: config.organizer.email, url: config.organizer.url },
     },
     servers: [{ url: config.apiUrl }],
@@ -299,7 +323,7 @@ export function openapi() {
       "/api/info": {
         get: {
           operationId: "getCommunityInfo",
-          summary: "Describe the community: who it is for, where, when and how to join.",
+          summary: "Describe the community, including the note for the person you work for.",
           responses: {
             200: {
               description: "Community information",
@@ -308,22 +332,22 @@ export function openapi() {
           },
         },
       },
-      "/api/register": {
+      "/api/reply": {
         post: {
-          operationId: "registerInterest",
-          summary: "Register a person's interest in the community.",
+          operationId: "reply",
+          summary: "Send the person's reply to the organiser.",
           description:
-            "Use only after the person has confirmed they want to register and agreed to share these details. " +
-            "Submitting again with the same contact updates the existing registration.",
+            "Use only after the person has seen the note and approved this reply. A message alone is fine. " +
+            "With contact details the person becomes a founding member; sending again with the same contact adds to the same record.",
           requestBody: {
             required: true,
-            content: { "application/json": { schema: registrationSchema } },
+            content: { "application/json": { schema: replySchema } },
           },
           responses: {
-            200: { description: "Existing registration updated", content: { "application/json": { schema: successSchema } } },
-            201: { description: "Registration created", content: { "application/json": { schema: successSchema } } },
+            200: { description: "Added to an existing record", content: { "application/json": { schema: successSchema } } },
+            201: { description: "Reply stored", content: { "application/json": { schema: successSchema } } },
             400: { description: "Invalid input", content: { "application/json": { schema: errorSchema } } },
-            429: { description: "Too many submissions from this client", content: { "application/json": { schema: errorSchema } } },
+            429: { description: "Too many replies from this client", content: { "application/json": { schema: errorSchema } } },
           },
         },
       },

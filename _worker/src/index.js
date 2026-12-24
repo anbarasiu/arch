@@ -1,7 +1,7 @@
 import { config } from "./config.js";
 import { info, jsonLd, llmsTxt, openapi, robotsTxt } from "./content.js";
 import { handleMcp } from "./mcp.js";
-import { listRegistrations, register } from "./registration.js";
+import { listReplies, reply } from "./reply.js";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -58,9 +58,12 @@ function csvCell(value) {
 }
 
 function toCsv(records) {
-  const cols = ["id", "name", "contact", "city", "building", "links", "submitted_by_agent", "in_area", "created_at", "updated_at"];
+  const cols = ["id", "founding_member", "name", "contact", "city", "building", "links", "messages", "created_at", "updated_at"];
   const rows = [cols.join(",")];
-  for (const r of records) rows.push(cols.map((c) => csvCell(r[c])).join(","));
+  for (const r of records) {
+    const row = { ...r, messages: (r.messages || []).map((m) => `[${m.at}] ${m.message}`).join(" | ") };
+    rows.push(cols.map((c) => csvCell(row[c])).join(","));
+  }
   return rows.join("\r\n") + "\r\n";
 }
 
@@ -95,27 +98,27 @@ async function route(request, env) {
         return json(info());
       case "/community.jsonld":
         return json(jsonLd(), 200, "application/ld+json");
-      case "/admin/registrations": {
+      case "/admin/replies": {
         if (!authorized(request, env)) return json({ ok: false, error: "Unauthorized" }, 401);
-        const records = await listRegistrations(env);
+        const records = await listReplies(env);
         if (url.searchParams.get("format") === "csv") {
           return new Response(toCsv(records), {
             headers: {
               "content-type": "text/csv; charset=utf-8",
-              "content-disposition": 'attachment; filename="registrations.csv"',
+              "content-disposition": 'attachment; filename="replies.csv"',
             },
           });
         }
-        return json({ ok: true, count: records.length, registrations: records });
+        return json({ ok: true, count: records.length, replies: records });
       }
     }
   }
 
   if (method === "POST") {
-    if (pathname === "/api/register") {
+    if (pathname === "/api/reply") {
       const body = await readJson(request);
       if (!body.ok) return json({ ok: false, errors: ["body: invalid JSON"] }, 400);
-      const { status, body: out } = await register(env, body.value, clientIp(request));
+      const { status, body: out } = await reply(env, body.value, clientIp(request));
       return json(out, status);
     }
     if (pathname === "/admin/delete") {
@@ -125,7 +128,7 @@ async function route(request, env) {
       if (typeof id !== "string" || !/^[0-9a-f]{16}$/.test(id)) {
         return json({ ok: false, errors: ["id: must be 16 lowercase hex characters"] }, 400);
       }
-      const key = `reg:${id}`;
+      const key = `reply:${id}`;
       const existed = (await env.REGISTRATIONS.get(key)) !== null;
       await env.REGISTRATIONS.delete(key);
       return json({ ok: true, id, deleted: existed });

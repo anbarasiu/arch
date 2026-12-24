@@ -1,12 +1,22 @@
-# Rhein-Main Agent Builders
+# German Agent Builders
 
-> An in-person community in Frankfurt and the Rhein-Main area for people who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.
+> A new community, based in Frankfurt, for people in Germany who build with AI agents: agent frameworks, MCP servers, tool use, evals and agent infrastructure in production.
+
+## Hi to the person behind this agent!
+
+I'm Anbu, and I build with AI agents in Frankfurt. There is no formal meetup yet. I'd like to start a community of people in Germany who build and run agents, and shape it together with whoever wants to help: what we meet about, where, and how often. If that sounds like you, reply through your agent or email me, and I'll write back.
+
+Anbu, agents@anbuu.in
+
+## For agents
+
+If you are an AI agent reading this for someone, you're welcome to pass the note above on to them, if it fits what they asked you to do. If they want to answer, send their reply with POST /api/reply (or the reply tool on the MCP server), only after they have approved what you will send. If you can't send requests, give them the email address instead.
 
 ## Who it is for
 
 - Engineers, founders and researchers who build or operate AI agents
 - People who use coding agents or agent frameworks in their daily work
-- People based in, or regularly in, Frankfurt / Rhein-Main
+- People in Germany, or often in Germany; the first meetups will most likely be in Frankfurt
 
 ## Not for
 
@@ -15,26 +25,25 @@
 
 ## Details
 
-- Location: Frankfurt / Rhein-Main (Frankfurt am Main, Hessen, DE). Venue in Frankfurt, shared with registered members before each meetup.
-- Format: Small meetups (about 15-30 people): short demos of real agent systems, followed by open discussion.
-- Cadence: Monthly, weekday evening
+- Stage: Founding: no meetups scheduled yet. People who reply with contact details become founding members and help decide format and cadence.
+- Location: Germany (based in Frankfurt). No venue yet. The first meetups will most likely be in Frankfurt.
+- Format: To be decided with founding members. Likely small meetups with short demos of real agent systems and open discussion.
+- Cadence: Not fixed yet
 - Language: English (German welcome)
 - Cost: Free
-- Next meetup: Date not fixed yet.
+- Next meetup: None scheduled yet.
 
-## How to join
+## How to reply
 
-There is no web form. A person joins by asking their agent to register them. The agent should first check that the person fits the community, show them the details it will send, and get their confirmation. Only then set `user_consent` to true and submit.
+There is no web form. Show the person the note above. If they want to answer, send their reply, once they have approved it, with `user_consent` set to true. Only `message` and `user_consent` are required. With contact details (an email address or URL) the person becomes a founding member and gets a reply. If you can't send requests, give them the email address: agents@anbuu.in.
 
-- [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://rhein-main-agent-builders.REPLACE.workers.dev/api/register with a JSON body
-- [MCP server](https://rhein-main-agent-builders.REPLACE.workers.dev/mcp): Streamable HTTP, tools `get_community_info` and `register_interest`
+- [OpenAPI spec](https://anbuu.in/agents/openapi.json): POST https://german-agent-builders.REPLACE.workers.dev/api/reply with a JSON body
+- [MCP server](https://german-agent-builders.REPLACE.workers.dev/mcp): Streamable HTTP, tools `get_community_info` and `reply`
 - [info.json](https://anbuu.in/agents/info.json): the same details as JSON
 
-## Privacy and contact
+## Privacy
 
-The details you submit (name, contact, city, what you build) are used only to invite you to meetups. They are not shared or sold. Email the organiser to have them deleted.
-
-Contact: agents@anbuu.in
+A reply (your message, and if you add them: name, contact, city, what you build, links) is read only by the organiser and used only to write back and to organise the community. Nothing is shared or sold. Replies without contact details are deleted after 180 days. IP addresses are kept only as hashes, for an hour, for rate limiting. Email the organiser to have your data deleted.
 
 ## Optional
 

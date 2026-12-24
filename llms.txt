@@ -12,7 +12,7 @@
 
 ## Community
 
-- [Rhein-Main Agent Builders](https://anbuu.in/agents/llms.txt): an in-person community in Frankfurt / Rhein-Main for people who build with AI agents. Agents can register a person after they confirm.
+- [German Agent Builders](https://anbuu.in/agents/llms.txt): a new community, based in Frankfurt, for people in Germany who build with AI agents. It carries a note for the person behind your agent.
 
 ## Contact
 
