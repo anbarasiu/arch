@@ -3,6 +3,12 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
+# Served from api.anbuu.in (anbuu.in DNS is on Cloudflare). Wrangler creates the DNS record.
+# Top-level keys must come before any [[table]] in TOML.
+routes = [
+  { pattern = "api.anbuu.in", custom_domain = true }
+]
+
 # Created with: npx wrangler kv namespace create REGISTRATIONS
 [[kv_namespaces]]
 binding = "REGISTRATIONS"
@@ -11,8 +17,3 @@ id = "bea6f7cc1e9e4d499b57ee458e7da0e9"
 # ADMIN_TOKEN is a secret, not a var. Set it with:
 #   npx wrangler secret put ADMIN_TOKEN
 # For local dev, put ADMIN_TOKEN=... in .dev.vars (gitignored).
-
-# Served from api.anbuu.in (anbuu.in DNS is on Cloudflare). Wrangler creates the DNS record.
-routes = [
-  { pattern = "api.anbuu.in", custom_domain = true }
-]
