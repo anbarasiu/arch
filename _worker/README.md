@@ -80,14 +80,26 @@ npx wrangler deploy --dry-run              # bundle check
 
 The note gives `agents@anbuu.in` as the contact address. anbuu.in is registered at GoDaddy and has no email set up, so that address doesn't work yet. Cloudflare Email Routing can forward it to an existing inbox for free, but Cloudflare must run the domain's DNS to do that. GoDaddy stays the registrar; only the nameservers change.
 
+These were the public DNS records on 2026-12-24, at GoDaddy's nameservers `ns03`/`ns04.domaincontrol.com`, with DNSSEC off:
+
+| Name | Type | Value | In Cloudflare |
+| --- | --- | --- | --- |
+| `anbuu.in` | A | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (GitHub Pages) | Keep, DNS only |
+| `www`, `lit`, `fluid`, `gush` | CNAME | `anbarasiu.github.io` | Keep, DNS only |
+| `fable` | CNAME | `62a374811c04ece5.vercel-dns-017.com` (Vercel) | Keep, DNS only |
+| `fern` | CNAME | `a26dfda88e212ade.vercel-dns-017.com` (Vercel) | Keep, DNS only |
+| `anbuu.in` | TXT | `google-site-verification=v51wHlUPPSfCVUKb9r84P4Fhnf-4mJUkWNJm4MiCWRc` | Keep (Search Console) |
+| `anbuu.in` | MX | `0 smtp.secureserver.net`, `10 mailstore1.secureserver.net` | Delete (GoDaddy default, no mailbox behind it) |
+| `anbuu.in` | TXT | `v=spf1 include:secureserver.net -all` | Delete (Email Routing adds its own SPF) |
+| `_dmarc` | TXT | `v=DMARC1; p=reject; rua=mailto:dmarc_rua@onsecureserver.net;` | Replace with `v=DMARC1; p=none;` or remove the GoDaddy `rua` |
+| `email` | CNAME | `email.secureserver.net` | Delete (GoDaddy webmail leftover) |
+| `_domainconnect` | CNAME | `_domainconnect.gd.domaincontrol.com` | Delete (GoDaddy-only) |
+
+All the web records must be "DNS only" (grey cloud). GitHub Pages and Vercel both issue their own certificates, and Vercel's domain check fails behind Cloudflare's proxy.
+
 1. Add `anbuu.in` to a Cloudflare account on the free plan. Cloudflare scans the existing records.
-2. Before changing anything at GoDaddy, check that the scanned records match the ones GoDaddy has now. For GitHub Pages that usually means:
-   - the apex `A` records `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153` (plus `AAAA` records, if set)
-   - a `CNAME` for each project subdomain (`lit`, `fluid`, `gush`, `fable`, `fern`) and for `www`
-   - any `TXT` records, such as the GitHub Pages domain verification
-   
-   Set every record to "DNS only" (grey cloud). GitHub Pages issues its own certificates and works best without the proxy.
-3. At GoDaddy, change the nameservers to the two that Cloudflare assigns. Propagation can take up to a day. Leave DNSSEC off at GoDaddy until the move is finished.
+2. Compare the scan with the table above. Add anything that's missing, set every web record to DNS only, and delete the GoDaddy leftovers.
+3. At GoDaddy, under the domain's DNS, then Nameservers, choose your own nameservers and enter the two that Cloudflare assigns. Propagation can take up to a day. Leave DNSSEC off at GoDaddy until the move is finished.
 4. In Cloudflare, go to Email, then Email Routing. Enable it (Cloudflare adds the MX and SPF records), verify the destination inbox, and add a rule that forwards `agents@anbuu.in`, and `hi@anbuu.in` if wanted, to that inbox.
 5. Check that `https://anbuu.in` and each subdomain still load over HTTPS, then send a test email.
 
