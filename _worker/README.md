@@ -91,7 +91,7 @@ These were the public DNS records on 2026-12-24, at GoDaddy's nameservers `ns03`
 | `anbuu.in` | TXT | `google-site-verification=v51wHlUPPSfCVUKb9r84P4Fhnf-4mJUkWNJm4MiCWRc` | Keep (Search Console) |
 | `anbuu.in` | MX | `0 smtp.secureserver.net`, `10 mailstore1.secureserver.net` | Delete (GoDaddy default, no mailbox behind it) |
 | `anbuu.in` | TXT | `v=spf1 include:secureserver.net -all` | Delete (Email Routing adds its own SPF) |
-| `_dmarc` | TXT | `v=DMARC1; p=reject; rua=mailto:dmarc_rua@onsecureserver.net;` | Replace with `v=DMARC1; p=none;` or remove the GoDaddy `rua` |
+| `_dmarc` | TXT | `v=DMARC1; p=reject; rua=mailto:dmarc_rua@onsecureserver.net;` | Replace with `v=DMARC1; p=reject;` (the domain sends no mail; drops the GoDaddy report address) |
 | `email` | CNAME | `email.secureserver.net` | Delete (GoDaddy webmail leftover) |
 | `_domainconnect` | CNAME | `_domainconnect.gd.domaincontrol.com` | Delete (GoDaddy-only) |
 
