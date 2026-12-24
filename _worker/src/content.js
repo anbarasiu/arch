@@ -154,7 +154,7 @@ ${ld}
     <ul>
 ${list(config.audience)}
     </ul>
-    <p>Not for ${e(config.notFor.join(", ").replace(/^./, (c) => c.toLowerCase()))}. We can talk in ${e(config.language)}.</p>
+    <p>We can talk in ${e(config.language)}.</p>
 ${nextEventText() ? `    <p>Next get-together: ${e(nextEventText())}</p>\n` : ""}
     <h2>Say hi back</h2>
     <p>Your agent can POST your reply to <code>${e(links.reply)}</code> or use the <code>reply</code> tool on the MCP server. Only <code>message</code> and <code>user_consent</code> are required. Add an email or link if you'd like me to write back.</p>
@@ -193,7 +193,7 @@ ${config.agentRequest}
 
 ${bullets(config.audience)}
 
-Not for ${config.notFor.join(", ").replace(/^./, (c) => c.toLowerCase())}. We can talk in ${config.language}, and it's ${config.cost.toLowerCase()}.${next ? `\n\nNext get-together: ${next}` : ""}
+We can talk in ${config.language}, and it's ${config.cost.toLowerCase()}.${next ? `\n\nNext get-together: ${next}` : ""}
 
 ## Say hi back
 
@@ -220,7 +220,6 @@ export function info() {
     note_to_owner: ownerNoteText(),
     for_agents: config.agentRequest,
     for: config.audience,
-    not_for: config.notFor,
     location: {
       city: config.area.city,
       country: config.area.country,

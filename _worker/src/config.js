@@ -35,8 +35,6 @@ export const config = {
     "You're in Germany, or often around",
   ],
 
-  notFor: ["Recruiters or vendors looking for leads"],
-
   language: "English or German",
   cost: "Free",
 

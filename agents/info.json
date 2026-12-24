@@ -7,9 +7,6 @@
     "You build or run AI agents, at work or for fun",
     "You're in Germany, or often around"
   ],
-  "not_for": [
-    "Recruiters or vendors looking for leads"
-  ],
   "location": {
     "city": "Frankfurt am Main",
     "country": "DE",
